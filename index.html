@@ -2021,7 +2021,7 @@ function backupReminder(){
  if(closed-last<6)return '';
  return `<div class="card backup-reminder"><h3>Datensicherung empfohlen</h3><p class="muted">Seit dem letzten angestoßenen Backup wurden ${closed-last} Spielabende abgeschlossen. Bitte sichere die JSON-Datei außerhalb dieses Geräts.</p>${button('Backup erstellen','backup();render()','primary')}</div>`;
 }
-function home(){
+function _legacy_unused_home(){
  return `<div class="tiles">
  ${button("<b>♠</b>Spielabend","go('evening')","tile")}
  ${button("<b>♣</b>Spieler","go('players')","tile")}
@@ -2054,7 +2054,7 @@ async function removeGuest(id){
 
 /* Spielabend erstellen */
 
-function evening(){
+function _legacy_unused_evening(){
  const e=current();
  if(!e)return `<div class="card"><h2>Neuer Spielabend</h2>
  <form onsubmit="createEvening(event)">
@@ -2091,7 +2091,7 @@ function evening(){
  :`<div class="row"><div><b>Runde ${x.i+1}</b><div class="muted">${x.r.bock?"Bock ×2 · ":""}${x.r.solo?"Solo · ":""}${Object.entries(x.r.points||{}).map(([id,n])=>esc(name(id))+": "+n).join(" · ")}</div></div>${button("✕",`removeRound('${x.r.id}')`,"danger")}</div>`
  ).join("")||"Noch keine Einträge."}</div>`;
 }
-function createEvening(ev){
+function _legacy_unused_createEvening(ev){
  ev.preventDefault();
  const present=[...document.querySelectorAll('input[name="present"]:checked')].map(x=>x.value);
  if(present.length<4||present.length>6)return alert("Bitte 4 bis 6 Spieler wählen.");
@@ -2163,7 +2163,7 @@ document.addEventListener('pointerup',ev=>{
  if(page==='seating'&&d.active&&pos){selected=d.id;seatTap(pos)}
 });
 document.addEventListener('pointercancel',clearSeatDrag);
-function finishEvening(){
+function _legacy_unused_finishEvening(){
  if(!pending)return;
  const seats=sequence(pending.present.length).map(p=>pending.assigned[p]);
  if(seats.some(x=>!x))return alert("Alle Plätze besetzen.");
@@ -2183,7 +2183,7 @@ function totals(e){
 
 /* Normale Runde */
 
-function round(){
+function _legacy_unused_round(){
  const e=current();if(!e)return "Kein Spielabend geöffnet.";
  const rot=rotation(e);
  return `<div class="card"><h2>Runde ${rot.number} erfassen</h2>
@@ -2217,7 +2217,7 @@ function selectedTriggers(){
 }
 // Robust wrapper for old saved evenings and both visual presentation modes.
 function readGameTriggers(){return selectedTriggers()}
-function calcRound(){
+function _legacy_unused_calcRound(){
  const e=current(),ids=rotation(e).playing,points={};
  const bock=$("bock").checked,solo=$("solo").checked;
  let soloPlayer=null;
@@ -2235,7 +2235,7 @@ function calcRound(){
  }
  return{points,bock,solo,soloPlayer};
 }
-function previewRound(){
+function _legacy_unused_previewRound(){
  const e=current();if(!e||!$("preview"))return;
  rotation(e).playing.forEach(id=>{
   const el=$("win_"+id);
@@ -2246,7 +2246,7 @@ function previewRound(){
   $("preview").innerHTML="<h3>Automatische Verteilung</h3>"+Object.entries(r.points).map(([id,n])=>`<div class="row"><span>${esc(name(id))}</span><b class="${n>=0?"good":"bad"}">${n>0?"+":""}${n} Tacken</b></div>`).join("");
  }catch(err){$("preview").innerHTML=`<p class="muted">${esc(err.message)}</p>`}
 }
-function saveRound(){
+function _legacy_unused_saveRound(){
  const e=current();if(!e)return;
  let r;try{r=calcRound()}catch(err){return alert(err.message)}
  const rot=rotation(e);
@@ -2254,7 +2254,7 @@ function saveRound(){
  e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo&&x.soloPlayer).map(x=>x.soloPlayer))];
  save();go("evening");
 }
-async function removeRound(id){
+async function _legacy_unused_removeRound(id){
  const e=current();if(!e||!await appConfirm("Runde löschen?"))return;
  e.rounds=e.rounds.filter(r=>r.id!==id);
  e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo&&x.soloPlayer).map(x=>x.soloPlayer))];
@@ -2263,7 +2263,7 @@ async function removeRound(id){
 
 /* Hochzeit: eigenständige Sonderbuchung */
 
-function hochzeit(){
+function _legacy_unused_hochzeit(){
  const e=current();if(!e)return "Kein Spielabend geöffnet.";
  const rot=rotation(e);
  return `<div class="card">
@@ -2280,7 +2280,7 @@ function hochzeit(){
  </div></div>`;
 }
 let hochzeiter=null;
-function chooseHochzeit(id){
+function _legacy_unused_chooseHochzeit(id){
  const e=current(),rot=rotation(e);
  if(!rot.playing.includes(id))return;
  hochzeiter=id;
@@ -2313,7 +2313,7 @@ function saveHochzeit(){
  hochzeiter=null;
  save();go("evening");
 }
-async function removeSpecial(id){
+async function _legacy_unused_removeSpecial(id){
  const e=current();if(!e||!await appConfirm("Hochzeit-Sonderbuchung löschen?"))return;
  e.specials=e.specials.filter(s=>s.id!==id);
  save();render();
@@ -2321,7 +2321,7 @@ async function removeSpecial(id){
 
 /* Abrechnung und Kasse */
 
-function results(){
+function _legacy_unused_results(){
  const e=current();if(!e)return "<div class='card'>Kein Spielabend geöffnet.</div>";
  const t=totals(e);
  return `<div class="card"><h2>Abrechnung ${esc(dateDE(e.date))}</h2>
@@ -2334,11 +2334,11 @@ function results(){
  <p class="muted">Abwesenheitsregel und Teilzahlungen sind noch nicht umgesetzt.</p>
  ${button("Zurück","go('evening')")}</div>`;
 }
-function showResults(){
+function _legacy_unused_showResults(){
  if(db.evenings.length){eveningId=db.evenings[db.evenings.length-1].id;go("results")}
  else go("evening");
 }
-function cash(){
+function _legacy_unused_cash(){
  const sum=db.cash.reduce((s,c)=>s+Number(c.amount||0),0);
  return `<div class="card"><h2>Kasse</h2><div class="big">${euro(sum)}</div></div>
  <div class="card"><h2>Buchung hinzufügen</h2><form onsubmit="addCash(event)">
@@ -2347,7 +2347,7 @@ function cash(){
  <button class="primary">Buchen</button></form></div>
  <div class="card"><h2>Kassenbuch</h2>${[...db.cash].reverse().map(c=>`<div class="row"><span>${esc(c.text)}</span><b>${euro(c.amount)}</b></div>`).join("")||"Noch keine Buchungen."}</div>`;
 }
-function addCash(ev){
+function _legacy_unused_addCash(ev){
  ev.preventDefault();
  const text=$("ct").value.trim(),amount=Number($("ca").value);
  if(!text||!Number.isFinite(amount))return;
@@ -2503,8 +2503,8 @@ async function restore(ev){
  finally{if(ev.target)ev.target.value=''}
 }
 /* Version 3: Original-Tischansicht beibehalten, Spielregeln erweitert */
-const APP_VERSION='2.0.20';
-const VERSION_NOTES=['2.0.20 · Statistik-Kacheln: alle Aufklapp-Pfeile zeigen einheitlich nach unten','2.0.19 · M-Badge bereits am leeren unteren Mischerplatz sichtbar; Statistik rekonstruiert fehlende/Null-Rundendauern aus Zeitstempeln','2.0.18 · Aktive Startfunktion setzt ersten Mischer unten mittig; M-Badge sichtbar; Erklärung unter Sitzvergabe entfernt; Solo-Krone und Hochzeit-Pik korrigiert','2.0.17 · M-Kennzeichnung direkt im Sitzfeld; Solo-/Hochzeit-Symbole getauscht; erste Mischerposition im Spieltisch korrigiert','2.0.16 · Erster Mischer unten mittig mit M-Kennzeichnung; Hinweis bei ungleicher Anzahl gespielter Runden vor Spielabendende','2.0.15 · Beschriftung aus dem rechten Sitzfeld entfernt; Sitzfeld bleibt optisch markiert','2.0.14 · Gewinner- und Solospieler-Auswahl repariert','2.0.13 · Erklärung unter der Sitzvergabe entfernt','2.0.12 · M-Badge bei der Sitzvergabe entfernt; erster Mischer steht nur noch als Text im rechten Feld','2.0.11 · Rundendauer läuft ab Spielabendstart am Tisch und wechselt beim Speichern der Tacken automatisch zur nächsten Runde','2.0.10 · Sitzfelder auf ursprüngliche Größe zurückgesetzt; M-Badge sitzt innerhalb des rechten Sitzfeldes','2.0.9 · Sitzordnung-Mischerkennzeichnung korrigiert, Rundendauer zeigt Sekunden und Statistik-Pfeile vereinheitlicht','2.0.8 · Letzte Runde zeigt auch die jüngste Hochzeit-Sonderbuchung, ohne sie als Runde zu zählen','2.0.7 · Rundendauer startet bereits beim Öffnen der Runde bzw. Solo-Erfassung','2.0.5 · Startfehler aus V2.0.4 behoben; vollständige App aus V2.0.3 wiederhergestellt','2.0.3 · Hochzeit im Bockfaktor, stilles Solo klar benannt, letzte Runde im Spielerstand, Kronenanzeige, dezente Gewinnerauswahl und Zeitstatistiken','2.0.2 · Spielabendwerte festgeschrieben, Null-Tacken-Runden statistisch zugeordnet, Bock-Abschluss bestätigt und Abrechnung verbessert','2.0.1 · Kleine Rundeneinblendung und kompakter Tackenhinweis','2.0 · Neue Runde deutlich gekennzeichnet, Zwei-Schritt-Hinweis am Tisch und Passwort anzeigen','1.9.36 · Einmaliger Testzugang mit gemeinsamem Passwort pro Gerät','1.9.35 · Ersteinrichtung, einmaliger Spielabend-Hinweis und stabiles vertikales Scrollen','1.9.34 · Edler Kartentisch aus Walnussholz, schwarzem Leder und grünem Filz – Kachelansicht unverändert','1.9.33 · Klar getrenntes Kachel/Edles Design für Startseite, Spieltisch und Sitzordnung; robustere Bockauslöser','1.9.32 · Deutlich unterscheidbare Ansichten, zuverlässiger Wechsel mit Neuladen und gespeicherter Auswahl','1.9.31 · Umschaltbares Edles Design und Kachel Design; Startseite, Sitzordnung und Spieltisch','1.9.30 · Kontrastreiche Spielerkacheln und entzerrtes Clublogo in der Kopfzeile','1.9.29 · Dynamischer Club-Schriftzug mit Kartenfächer, weiterhin frei umbenennbar','1.9.28 · Startseite: Offene Zahlungen und letzte Spielabende gleich groß','1.9.27 · Grafische Startseite und kompakte Clubstatistik','1.9.26 · Startseite: Offene Zahlungen und letzte Spielabende wieder nebeneinander, mobil kompakt','1.9.25 · Fünf Farbdesigns: Terrakotta statt Cremeweiß sowie Nachtblau und Schwarz-Orange','1.9.24 · Startseite ohne doppelten Clubnamen, kompakte letzte Spielabende','1.9.23 · Ergebnis-Ranglisten und Statistik-Kennzahlen im kompakten Design','1.9.22 · Kassen-Dashboard, kompakte Beträge und aufklappbare Verwaltungsbereiche','1.9.21 · Jahresabschluss als echte PDF-Datei mit Teilen-Funktion','1.9.20 · Partnerschaften, Serien, Kassenabschluss, PDF-Druckansicht und Backup nach sechs Abenden','1.9.19 · Solo-Rekorde aus Spielrunden auswerten und Rekordkarten übersichtlicher darstellen','1.9.18 · Hochzeiten aus Sonderbuchungen in Club- und Spielerstatistik zählen','1.9.17 · Sitzordnung und Hochzeit mit ovalem Kartentisch, kompakten Hinweisen und einheitlichen Spielerfeldern','1.9.16 · Neue Startkacheln, ovaler Filz-Kartentisch und verfeinerte Tacken-Tasten (nur Optik)','1.9.15 · Automatisches Neuladen beim Designwechsel (iOS-Statusleiste)','1.9.14 · iOS-Statusleiste: veralteten Transparenzmodus und Farboverlays entfernt','1.9.12 · Alle Bockauslöser im aufgeklappten Feld sichtbar','1.9.11 · Kompaktes Zahlenrad 8–16 wieder direkt wischbar','1.9.10 · Bockauslöser-Fehler bei normalen Runden und Soli behoben','1.9.8 · Zahlenrad 8–16 dauerhaft sichtbar, direkt durch Drehen und Antippen buchen','1.9.7 · Überflüssiges Erklärfeld bei der Tackenauswahl entfernt','1.9.5 · Vertikales Zahlenrad 7–16 mit Buchungsbestätigung, gleich hohe Felder und iOS-Leisten-Farbwechsel','1.9.4 · Obere iPhone-Leiste und Bockauslöser folgen dem gewählten Design; Tacken 7–16 scrollbar neben Bockauslöser','1.9.3 · Designwechsel der oberen iPhone-Leiste angepasst; Tacken 0–7 direkt und 8–16 aufklappbar; Bockauslöser darunter','1.9.2 · Persönliche Spielerstatistik als eigene App-Seite mit Zurück-Navigation; Spielernamen als farbige Schaltflächen','1.9.1 · Kartenfächer mit sichtbaren Symbolen, Tackenauswahl 0–14 ohne Tastatur, Regelbereich mit bearbeitbarem Clubtext und Offline-PDF','1.9.0 · Quadratische Spielerkacheln auf allen vier Tischseiten, schwarz-rote Kartenfarben bei der Sitzordnung und vier ausgespielte Karten während des Spiels','1.8.12 · Kompakte Clubstatistik mit Jahresvergleich, persönlichen Spielhistorien und ewigen Rekorden','1.8.11 · Statistik-Nachtrag aus Tacken-Endständen, faire €/Runde-Rangliste, App-Bestätigungsdialoge und Theme-Statusleiste','1.8.10 · Einstellungen als fünf kompakte Unterseiten, Designauswahl gestrafft, Hintergrundfarbe inklusive iPhone-Statusleistenbereich angepasst','1.8.9 · Nachtrag mit Endbeträgen inklusive Gebühren, Rückgängig, Clubrekorde, Kassen-Jahresabschluss, Datenprüfung und Backup-Erinnerung','1.8.8 · Drei vollständige Designs, Speicherübersicht, zweifach bestätigtes Datenlöschen und Zahnrad-Navigation','1.8.7 · Spielerprofile, Clubstatistiken, korrigierbare Spielabende, kompakte Kasse und neue Startseite','1.8.6 · Online-/Offline-Anzeige in Kopfzeile entfernt','1.8.5 · Historische Einzelrunden oder Endergebnisse ohne Tischansicht, strukturierte Spielarten','1.8.4 · Kassenprüfung und Korrekturen unter Mehr, Anfangsbestand einmalig','1.8.3 · Offene Zahlungen direkt mit Bezahlen begleichen','1.8.2 · Kompakte Solo- und Bockauswahl, Abrechnung oben rechts, Startseite gestrafft','1.8.1 · Tablet-Querformat, installierbare Offline-App und geprüfte Datensicherung','1.7.3 · Stilles Solo und vier auswählbare App-Designs','1.7.2 · Ergebnisse zeigen vier neueste Tabellen, ältere aufklappbar','1.7.1 · Kassenübersicht gestrafft, Korrekturbuchungen und Zahlungsprüfung ergänzt','1.7.0 · Papierlisten mobil erfassen, einzelne Zeilen korrigieren und löschen, Folgewerte automatisch neu berechnen','1.6.9 · Einstellungen in vier übersichtliche aufklappbare Bereiche gegliedert','1.6.8 · Schlanke Euro-Jahresrangliste nur für Stammspieler mit antippbaren Spielerprofilen','1.6.7 · Klassischer Kartentisch kompakter; Bockstatus in der Tischmitte; Solo/Hochzeit und Tacken ohne Scrollen','1.6.6 · Solo-Fehler behoben; Solo/Hochzeit direkt unter dem Tisch; Bockauslöser aufklappbar','1.6.5 · Tacken direkt am Kartentisch buchen; Soloart per Häkchen, gewonnen als Standard','1.6.4 · Nach vollständiger Zahlung zurück zur Startseite; letzte vier abgeschlossene Spielabende und Historienmenü','1.6.3 · Gewinner nach jeder Runde automatisch abwählen; aktive Spieler hervorheben und nächste Runde direkt vorbereiten','1.6.2 · Nach Spielabend beenden zurück zur Startseite; neuer Abend startet bei Spieler- und Gastgeberauswahl','1.6.1 · Bronze-Auswahlfelder in der Spielabend-Einrichtung','1.6.0 · Kompakte Spielabend-Einrichtung und Ergebnishistorie wie Abrechnung; Runden- und Start-Spalten entfernt','1.5.9 · Mobile Abrechnung mit fünf Spalten; Startgebühr automatisch; offene Zahlungen einheitlich zweizeilig','1.5.8 · Spielernamen mit Finger oder Maus an den Kartentisch ziehen; Antippen bleibt möglich','1.5.7 · Papierlisten zeilenweise in Euro nachtragen; Kassenanfangsbestand mit Korrekturverlauf','1.5.6 · Bock-Multiplikator unter Einstellungen frei wählbar (Standard ×2)','1.5.5 · Hochzeit am Kartentisch auswählen und sofort buchen, ohne Mischerwechsel','1.5.4 · Gewinner und Solospieler türkis markiert; Mischer bleibt bronze','1.5.3 · Solo: Spieler direkt am Tisch wählen, 1–7 Tacken sofort buchen','1.5.2 · Spielabend beenden nur noch in der Abrechnung','1.5.1 · Startseite kompakter: Zahlungen und letzte Treffen nebeneinander; Treffen/Spiele im Kopf','1.5.0 · Gewinner am Kartentisch, Tacken 1–7 sofort buchen, freie Eingabe und Mischerwechsel','1.4.9 · Jahresstatistik mit Spitzenreitern, Soloquote und Teilnahme-Rangliste','1.4.8 · Kasse mit offenen Spielerbeträgen, Zahlungsverlauf, Einnahmen/Ausgaben und Jahresfilter','1.4.7 · Nur vollständige Zahlungen mit Datum; Gewinner-Hinweis direkt in der App','1.4.6 · Start und Mehr fest in Kopfzeile, Spiel-Navigation entfernt; Clubname einstellbar; Entwicklerhinweis','1.4.5 · Laufenden Spielabend mit Gastgeber, Runden und Bockstand auf der Startseite anzeigen','1.4.4 · Doppelte Navigationseinträge Spieler und Kasse oben entfernt','1.4.3 · Spielabend nachtragen unter Mehr statt auf der Startseite','1.4.2 · Vergangene Spielabende Runde für Runde nachtragen; historisch bezahlt ohne Kassenbuchung','1.4.1 · Ergebnisse als Jahresliste mit Statistik-Umschalter','1.4.0 · Jahresstatistik für Spielabende, Tacken und Soli','1.3.1 · Gastgeber-Hinweis innerhalb der App; nur noch letzte Runde korrigieren','1.3.0 · Nur letzte Runde korrigieren oder rückgängig machen','1.2.6 · Spielabend ohne Browser-Bestätigung direkt beenden','1.2.5 · Spielabend direkt aus Abrechnung beenden; Abwesende automatisch als offen führen','1.2.4 · Gastgeber direkt neben anwesenden Spielern auswählen','1.2.3 · Bezahlt ohne Browser-Bestätigungsfenster','1.2.2 · Zahlungs-Häkchen in Abrechnung, Teilzahlung und Sammelschulden auf Startseite','1.2.1 · Abwesende zahlen den höchsten Gesamtbetrag ohne Zuschlag; Kassenüberschriften neutral','1.2.0 · Kassenbuch, Zahlungsverlauf und Jahresübersicht','1.1.2 · Stammspieler in Einstellungen umbenennen und ergänzen','1.1.1 · Sonderregel beim Spielstart entfernt; Versionsinfo unter Mehr','1.1.0 · Auszählen, Euro-Abrechnung, Kassen-Gesamtsumme, Versionsanzeige','1.0.0 · Kartentisch, Bock, Solo, Hochzeit und Clubkasse'];
+const APP_VERSION='2.0.22';
+const VERSION_NOTES=['2.0.22 · Doppelte Funktionsdefinitionen entkoppelt; aktive Funktionen eindeutig','2.0.21 · Historische Bock-/Tackenwerte je Spielabend; Korrekturhinweis bei Überzahlungen; Ergebnisübersicht verwendet gespeicherte Werte','2.0.20 · Statistik-Kacheln: alle Aufklapp-Pfeile zeigen einheitlich nach unten','2.0.19 · M-Badge bereits am leeren unteren Mischerplatz sichtbar; Statistik rekonstruiert fehlende/Null-Rundendauern aus Zeitstempeln','2.0.18 · Aktive Startfunktion setzt ersten Mischer unten mittig; M-Badge sichtbar; Erklärung unter Sitzvergabe entfernt; Solo-Krone und Hochzeit-Pik korrigiert','2.0.17 · M-Kennzeichnung direkt im Sitzfeld; Solo-/Hochzeit-Symbole getauscht; erste Mischerposition im Spieltisch korrigiert','2.0.16 · Erster Mischer unten mittig mit M-Kennzeichnung; Hinweis bei ungleicher Anzahl gespielter Runden vor Spielabendende','2.0.15 · Beschriftung aus dem rechten Sitzfeld entfernt; Sitzfeld bleibt optisch markiert','2.0.14 · Gewinner- und Solospieler-Auswahl repariert','2.0.13 · Erklärung unter der Sitzvergabe entfernt','2.0.12 · M-Badge bei der Sitzvergabe entfernt; erster Mischer steht nur noch als Text im rechten Feld','2.0.11 · Rundendauer läuft ab Spielabendstart am Tisch und wechselt beim Speichern der Tacken automatisch zur nächsten Runde','2.0.10 · Sitzfelder auf ursprüngliche Größe zurückgesetzt; M-Badge sitzt innerhalb des rechten Sitzfeldes','2.0.9 · Sitzordnung-Mischerkennzeichnung korrigiert, Rundendauer zeigt Sekunden und Statistik-Pfeile vereinheitlicht','2.0.8 · Letzte Runde zeigt auch die jüngste Hochzeit-Sonderbuchung, ohne sie als Runde zu zählen','2.0.7 · Rundendauer startet bereits beim Öffnen der Runde bzw. Solo-Erfassung','2.0.5 · Startfehler aus V2.0.4 behoben; vollständige App aus V2.0.3 wiederhergestellt','2.0.3 · Hochzeit im Bockfaktor, stilles Solo klar benannt, letzte Runde im Spielerstand, Kronenanzeige, dezente Gewinnerauswahl und Zeitstatistiken','2.0.2 · Spielabendwerte festgeschrieben, Null-Tacken-Runden statistisch zugeordnet, Bock-Abschluss bestätigt und Abrechnung verbessert','2.0.1 · Kleine Rundeneinblendung und kompakter Tackenhinweis','2.0 · Neue Runde deutlich gekennzeichnet, Zwei-Schritt-Hinweis am Tisch und Passwort anzeigen','1.9.36 · Einmaliger Testzugang mit gemeinsamem Passwort pro Gerät','1.9.35 · Ersteinrichtung, einmaliger Spielabend-Hinweis und stabiles vertikales Scrollen','1.9.34 · Edler Kartentisch aus Walnussholz, schwarzem Leder und grünem Filz – Kachelansicht unverändert','1.9.33 · Klar getrenntes Kachel/Edles Design für Startseite, Spieltisch und Sitzordnung; robustere Bockauslöser','1.9.32 · Deutlich unterscheidbare Ansichten, zuverlässiger Wechsel mit Neuladen und gespeicherter Auswahl','1.9.31 · Umschaltbares Edles Design und Kachel Design; Startseite, Sitzordnung und Spieltisch','1.9.30 · Kontrastreiche Spielerkacheln und entzerrtes Clublogo in der Kopfzeile','1.9.29 · Dynamischer Club-Schriftzug mit Kartenfächer, weiterhin frei umbenennbar','1.9.28 · Startseite: Offene Zahlungen und letzte Spielabende gleich groß','1.9.27 · Grafische Startseite und kompakte Clubstatistik','1.9.26 · Startseite: Offene Zahlungen und letzte Spielabende wieder nebeneinander, mobil kompakt','1.9.25 · Fünf Farbdesigns: Terrakotta statt Cremeweiß sowie Nachtblau und Schwarz-Orange','1.9.24 · Startseite ohne doppelten Clubnamen, kompakte letzte Spielabende','1.9.23 · Ergebnis-Ranglisten und Statistik-Kennzahlen im kompakten Design','1.9.22 · Kassen-Dashboard, kompakte Beträge und aufklappbare Verwaltungsbereiche','1.9.21 · Jahresabschluss als echte PDF-Datei mit Teilen-Funktion','1.9.20 · Partnerschaften, Serien, Kassenabschluss, PDF-Druckansicht und Backup nach sechs Abenden','1.9.19 · Solo-Rekorde aus Spielrunden auswerten und Rekordkarten übersichtlicher darstellen','1.9.18 · Hochzeiten aus Sonderbuchungen in Club- und Spielerstatistik zählen','1.9.17 · Sitzordnung und Hochzeit mit ovalem Kartentisch, kompakten Hinweisen und einheitlichen Spielerfeldern','1.9.16 · Neue Startkacheln, ovaler Filz-Kartentisch und verfeinerte Tacken-Tasten (nur Optik)','1.9.15 · Automatisches Neuladen beim Designwechsel (iOS-Statusleiste)','1.9.14 · iOS-Statusleiste: veralteten Transparenzmodus und Farboverlays entfernt','1.9.12 · Alle Bockauslöser im aufgeklappten Feld sichtbar','1.9.11 · Kompaktes Zahlenrad 8–16 wieder direkt wischbar','1.9.10 · Bockauslöser-Fehler bei normalen Runden und Soli behoben','1.9.8 · Zahlenrad 8–16 dauerhaft sichtbar, direkt durch Drehen und Antippen buchen','1.9.7 · Überflüssiges Erklärfeld bei der Tackenauswahl entfernt','1.9.5 · Vertikales Zahlenrad 7–16 mit Buchungsbestätigung, gleich hohe Felder und iOS-Leisten-Farbwechsel','1.9.4 · Obere iPhone-Leiste und Bockauslöser folgen dem gewählten Design; Tacken 7–16 scrollbar neben Bockauslöser','1.9.3 · Designwechsel der oberen iPhone-Leiste angepasst; Tacken 0–7 direkt und 8–16 aufklappbar; Bockauslöser darunter','1.9.2 · Persönliche Spielerstatistik als eigene App-Seite mit Zurück-Navigation; Spielernamen als farbige Schaltflächen','1.9.1 · Kartenfächer mit sichtbaren Symbolen, Tackenauswahl 0–14 ohne Tastatur, Regelbereich mit bearbeitbarem Clubtext und Offline-PDF','1.9.0 · Quadratische Spielerkacheln auf allen vier Tischseiten, schwarz-rote Kartenfarben bei der Sitzordnung und vier ausgespielte Karten während des Spiels','1.8.12 · Kompakte Clubstatistik mit Jahresvergleich, persönlichen Spielhistorien und ewigen Rekorden','1.8.11 · Statistik-Nachtrag aus Tacken-Endständen, faire €/Runde-Rangliste, App-Bestätigungsdialoge und Theme-Statusleiste','1.8.10 · Einstellungen als fünf kompakte Unterseiten, Designauswahl gestrafft, Hintergrundfarbe inklusive iPhone-Statusleistenbereich angepasst','1.8.9 · Nachtrag mit Endbeträgen inklusive Gebühren, Rückgängig, Clubrekorde, Kassen-Jahresabschluss, Datenprüfung und Backup-Erinnerung','1.8.8 · Drei vollständige Designs, Speicherübersicht, zweifach bestätigtes Datenlöschen und Zahnrad-Navigation','1.8.7 · Spielerprofile, Clubstatistiken, korrigierbare Spielabende, kompakte Kasse und neue Startseite','1.8.6 · Online-/Offline-Anzeige in Kopfzeile entfernt','1.8.5 · Historische Einzelrunden oder Endergebnisse ohne Tischansicht, strukturierte Spielarten','1.8.4 · Kassenprüfung und Korrekturen unter Mehr, Anfangsbestand einmalig','1.8.3 · Offene Zahlungen direkt mit Bezahlen begleichen','1.8.2 · Kompakte Solo- und Bockauswahl, Abrechnung oben rechts, Startseite gestrafft','1.8.1 · Tablet-Querformat, installierbare Offline-App und geprüfte Datensicherung','1.7.3 · Stilles Solo und vier auswählbare App-Designs','1.7.2 · Ergebnisse zeigen vier neueste Tabellen, ältere aufklappbar','1.7.1 · Kassenübersicht gestrafft, Korrekturbuchungen und Zahlungsprüfung ergänzt','1.7.0 · Papierlisten mobil erfassen, einzelne Zeilen korrigieren und löschen, Folgewerte automatisch neu berechnen','1.6.9 · Einstellungen in vier übersichtliche aufklappbare Bereiche gegliedert','1.6.8 · Schlanke Euro-Jahresrangliste nur für Stammspieler mit antippbaren Spielerprofilen','1.6.7 · Klassischer Kartentisch kompakter; Bockstatus in der Tischmitte; Solo/Hochzeit und Tacken ohne Scrollen','1.6.6 · Solo-Fehler behoben; Solo/Hochzeit direkt unter dem Tisch; Bockauslöser aufklappbar','1.6.5 · Tacken direkt am Kartentisch buchen; Soloart per Häkchen, gewonnen als Standard','1.6.4 · Nach vollständiger Zahlung zurück zur Startseite; letzte vier abgeschlossene Spielabende und Historienmenü','1.6.3 · Gewinner nach jeder Runde automatisch abwählen; aktive Spieler hervorheben und nächste Runde direkt vorbereiten','1.6.2 · Nach Spielabend beenden zurück zur Startseite; neuer Abend startet bei Spieler- und Gastgeberauswahl','1.6.1 · Bronze-Auswahlfelder in der Spielabend-Einrichtung','1.6.0 · Kompakte Spielabend-Einrichtung und Ergebnishistorie wie Abrechnung; Runden- und Start-Spalten entfernt','1.5.9 · Mobile Abrechnung mit fünf Spalten; Startgebühr automatisch; offene Zahlungen einheitlich zweizeilig','1.5.8 · Spielernamen mit Finger oder Maus an den Kartentisch ziehen; Antippen bleibt möglich','1.5.7 · Papierlisten zeilenweise in Euro nachtragen; Kassenanfangsbestand mit Korrekturverlauf','1.5.6 · Bock-Multiplikator unter Einstellungen frei wählbar (Standard ×2)','1.5.5 · Hochzeit am Kartentisch auswählen und sofort buchen, ohne Mischerwechsel','1.5.4 · Gewinner und Solospieler türkis markiert; Mischer bleibt bronze','1.5.3 · Solo: Spieler direkt am Tisch wählen, 1–7 Tacken sofort buchen','1.5.2 · Spielabend beenden nur noch in der Abrechnung','1.5.1 · Startseite kompakter: Zahlungen und letzte Treffen nebeneinander; Treffen/Spiele im Kopf','1.5.0 · Gewinner am Kartentisch, Tacken 1–7 sofort buchen, freie Eingabe und Mischerwechsel','1.4.9 · Jahresstatistik mit Spitzenreitern, Soloquote und Teilnahme-Rangliste','1.4.8 · Kasse mit offenen Spielerbeträgen, Zahlungsverlauf, Einnahmen/Ausgaben und Jahresfilter','1.4.7 · Nur vollständige Zahlungen mit Datum; Gewinner-Hinweis direkt in der App','1.4.6 · Start und Mehr fest in Kopfzeile, Spiel-Navigation entfernt; Clubname einstellbar; Entwicklerhinweis','1.4.5 · Laufenden Spielabend mit Gastgeber, Runden und Bockstand auf der Startseite anzeigen','1.4.4 · Doppelte Navigationseinträge Spieler und Kasse oben entfernt','1.4.3 · Spielabend nachtragen unter Mehr statt auf der Startseite','1.4.2 · Vergangene Spielabende Runde für Runde nachtragen; historisch bezahlt ohne Kassenbuchung','1.4.1 · Ergebnisse als Jahresliste mit Statistik-Umschalter','1.4.0 · Jahresstatistik für Spielabende, Tacken und Soli','1.3.1 · Gastgeber-Hinweis innerhalb der App; nur noch letzte Runde korrigieren','1.3.0 · Nur letzte Runde korrigieren oder rückgängig machen','1.2.6 · Spielabend ohne Browser-Bestätigung direkt beenden','1.2.5 · Spielabend direkt aus Abrechnung beenden; Abwesende automatisch als offen führen','1.2.4 · Gastgeber direkt neben anwesenden Spielern auswählen','1.2.3 · Bezahlt ohne Browser-Bestätigungsfenster','1.2.2 · Zahlungs-Häkchen in Abrechnung, Teilzahlung und Sammelschulden auf Startseite','1.2.1 · Abwesende zahlen den höchsten Gesamtbetrag ohne Zuschlag; Kassenüberschriften neutral','1.2.0 · Kassenbuch, Zahlungsverlauf und Jahresübersicht','1.1.2 · Stammspieler in Einstellungen umbenennen und ergänzen','1.1.1 · Sonderregel beim Spielstart entfernt; Versionsinfo unter Mehr','1.1.0 · Auszählen, Euro-Abrechnung, Kassen-Gesamtsumme, Versionsanzeige','1.0.0 · Kartentisch, Bock, Solo, Hochzeit und Clubkasse'];
 const oldRender=render;
 function dateDE(iso){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'.'+m[2]+'.'+m[1]:String(iso||'')}
 function stamp(ms){return ms?new Date(ms).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'}
@@ -2512,7 +2512,7 @@ function isClosed(e){return !!e.endedAt}
 function assertOpen(e){if(!e||isClosed(e)){alert('Dieser Spielabend ist abgeschlossen und kann nicht mehr verändert werden.');return false}return true}
 function bockRemaining(e){let remain=e.present.length;for(const r of e.rounds){if(remain>0)remain--;if(r.triggers?.length)remain+=e.present.length;}return remain}
 function bockBefore(e){return bockRemaining(e)>0}
-function bockFactor(){return Number(db.settings.bockMultiplier)||2}
+function bockFactor(e=current()){const saved=Number(e?.settingsSnapshot?.bockMultiplier);return Number.isFinite(saved)&&saved>=1?saved:(Number(db.settings.bockMultiplier)||2)}
 function bockBanner(e){let n=bockRemaining(e);return `<div class="bockbar ${n?'':'off'}">${n?'BOCK · noch '+n+' Runden':'Kein Bock'}</div>`}
 function soloCount(e,id){return e.rounds.filter(r=>r.solo&&r.soloPlayer===id).length}
 function allEvents(e){return [...e.rounds.map((r,i)=>({kind:'round',r,i,at:r.at||0})),...(e.specials||[]).map(s=>({kind:'special',s,at:s.at||0}))].sort((a,b)=>b.at-a.at)}
@@ -2578,7 +2578,18 @@ function undoLastRound(){const e=current();if(!assertOpen(e)||!lastRound(e))retu
 function editLastRound(){const e=current();if(!assertOpen(e))return;const r=lastRound(e);if(!r)return;editingLastRoundId=r.id;const isSolo=!!r.solo;go(isSolo?'solo':'round');if(isSolo){chosenSolo=r.soloPlayer;document.querySelectorAll('input[name="soloKind"]').forEach(x=>x.checked=x.value===(r.soloType||'Damen-Solo'));$('soloLost').checked=!r.soloWon;$('soloPoints').value=Math.abs(r.points[r.soloPlayer]||0)/(r.bock?(r.bockFactor||2)*3:3);previewSolo()}else{winners=Object.entries(r.points).filter(([id,n])=>n>=0).map(([id])=>id).slice(0,2);$('points').value=Math.abs(Object.values(r.points)[0]||0)/(r.bock?(r.bockFactor||2):1);previewRound()}document.querySelectorAll('.trigger').forEach(el=>el.checked=(r.triggers||[]).includes(el.value));isSolo?previewSolo():previewRound()}
 function editingBase(e){if(!editingLastRoundId)return e;return {...e,rounds:e.rounds.slice(0,-1)}}
 function editingBock(e){return bockBefore(editingBase(e))}
-function saveCorrectedRound(r){const e=current();if(!assertOpen(e))return false;const old=lastRound(e);if(!old||old.id!==editingLastRoundId)return false;e.rounds[e.rounds.length-1]={...old,...r,...(!r.solo?{winners:[...winners]}:{})};e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo).map(x=>x.soloPlayer))];editingLastRoundId=null;winners=[];chosenSolo=null;save();go('evening');return true}
+async function saveCorrectedRound(r){
+ const e=current();if(!assertOpen(e))return false;
+ const old=lastRound(e);if(!old||old.id!==editingLastRoundId)return false;
+ const paid=Object.fromEntries(e.present.map(id=>[id,paidAmount(e,id)]));
+ const candidate={...old,...r,...(!r.solo?{winners:[...winners]}:{})};
+ const original=e.rounds[e.rounds.length-1];e.rounds[e.rounds.length-1]=candidate;
+ const after=dueRows(e);e.rounds[e.rounds.length-1]=original;
+ const over=after.filter(x=>paid[x.id]>(x.fee+0.001)).map(x=>`${name(x.id)}: bezahlt ${euro(paid[x.id])}, neu fällig ${euro(x.fee)} (Guthaben ${euro(paid[x.id]-x.fee)})`);
+ if(over.length&&!await appConfirm('Durch die Korrektur entstehen Überzahlungen. Bereits verbuchte Zahlungen bleiben unverändert und müssen in der Kasse geprüft werden:\n\n'+over.join('\n')+'\n\nKorrektur trotzdem speichern?'))return false;
+ e.rounds[e.rounds.length-1]=candidate;e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo).map(x=>x.soloPlayer))];
+ editingLastRoundId=null;winners=[];chosenSolo=null;save();go('evening');return true
+}
 function triggersHtml(){return `<details class="bock-extra"><summary>Bockauslöser</summary><div class="triggers">${['120:120','Null Tacken','Herz-Doppelkopf'].map((t,i)=>`<label><input type="checkbox" class="trigger" value="${t}" onchange="${page==='solo'?'previewSolo()':'previewRound()'}">${t}</label>`).join('')}</div><p class="mini">Mehrere Auslöser in einer Runde starten zusammen nur eine neue Bockfolge.</p></details>`}
 function extraTackenHtml(mode){return `<div class="extra-tacken wheel-always" data-mode="${mode}" data-selected="8"><div class="wheel-heading">Tacken 8–16</div><div class="tacken-wheel-wrap"><div class="tacken-wheel" role="listbox" aria-label="Tacken 8 bis 16" tabindex="0" onscroll="wheelTackenScroll(this)">${Array.from({length:9},(_,i)=>i+8).map(n=>`<div class="wheel-number" role="option" aria-selected="${n===8}" data-n="${n}" onclick="wheelTackenTap(this)">${n}</div>`).join('')}</div><button type="button" class="wheel-center-action" ontouchstart="wheelTouchStart(event,this)" ontouchmove="wheelTouchMove(event,this)" ontouchend="wheelTouchEnd(event,this)" onclick="wheelTackenConfirm(this)" aria-label="Ausgewählte Tackenzahl buchen"><span class="wheel-selected-label">8</span></button></div></div>`}
 function wheelTackenScroll(wheel){const item=wheel.querySelector('.wheel-number');if(!item)return;const step=item.getBoundingClientRect().height||52;const n=Math.max(8,Math.min(16,8+Math.round(wheel.scrollTop/step)));const parent=wheel.closest('.extra-tacken');if(!parent)return;parent.dataset.selected=String(n);const label=parent.querySelector('.wheel-selected-label');if(label)label.textContent=n;wheel.querySelectorAll('.wheel-number').forEach(x=>x.setAttribute('aria-selected',String(Number(x.dataset.n)===n)))}
@@ -2591,7 +2602,7 @@ function round(){const e=current();if(!assertOpen(e))return '<div class="card">A
 function quickSaveRound(n){if(winners.length!==2)return roundError('Bitte zuerst genau zwei Gewinner am Kartentisch antippen.');$('points').value=n;if(n===0){const t=[...document.querySelectorAll('.trigger')].find(x=>x.value==='Null Tacken');if(t)t.checked=true;}saveRound()}
 function previewRound(){const e=current();if(!e||!$('preview'))return;const status=$('winnerStatus');if(status)status.textContent=winners.length===2?'Tacken wählen':winners.length===1?'Noch einen Gewinner wählen':'Wähle zwei Gewinner';document.querySelectorAll('.seat.pickable').forEach(el=>{const id=el.getAttribute('onclick')?.match(/toggleWinner\('([^']+)'\)/)?.[1];el.classList.toggle('selected',winners.includes(id))});const err=$('roundError');if(err&&winners.length===2)err.style.display='none';if(winners.length!==2){$('preview').innerHTML='';return}const raw=$('points').value;if(raw===''){$('preview').innerHTML='';return}try{const r=calcRound();$('preview').style.display='block';$('preview').innerHTML='<h3>Automatische Verteilung</h3>'+Object.entries(r.points).map(([id,n])=>`<div class="row"><span>${esc(name(id))}</span><b class="${n>=0?'good':'bad'}">${n>0?'+':''}${n} Tacken</b></div>`).join('')}catch(err){$('preview').style.display='block';$('preview').innerHTML=`<p class="muted">${esc(err.message)}</p>`}}
 
-function calcRound(){const e=current(),ids=rotation(editingBase(e)).playing,points={},n=Number($('points').value),bock=editingBock(e);if(winners.length!==2)throw Error('Genau zwei Gewinner auswählen.');if($('points').value===''||!Number.isInteger(n)||n<0)throw Error('Gültige Tackenzahl eingeben.');ids.forEach(id=>points[id]=(winners.includes(id)?n:-n)*(bock?bockFactor():1));return {points,bock,bockFactor:bock?bockFactor():1,solo:false,soloPlayer:null,triggers:readGameTriggers()}}
+function calcRound(){const e=current(),ids=rotation(editingBase(e)).playing,points={},n=Number($('points').value),bock=editingBock(e);if(winners.length!==2)throw Error('Genau zwei Gewinner auswählen.');if($('points').value===''||!Number.isInteger(n)||n<0)throw Error('Gültige Tackenzahl eingeben.');ids.forEach(id=>points[id]=(winners.includes(id)?n:-n)*(bock?bockFactor(e):1));return {points,bock,bockFactor:bock?bockFactor(e):1,solo:false,soloPlayer:null,triggers:readGameTriggers()}}
 function roundError(message){const el=$('roundError');if(el){el.textContent=message;el.style.display='block';el.scrollIntoView({block:'nearest'});}else alert(message)}
 let dokoNextRoundToast=false;
 function dokoShowNextRoundToast(){
@@ -2614,12 +2625,12 @@ function quickSaveSolo(n){if(!chosenSolo)return roundError('Bitte zuerst den Sol
 
 let chosenSolo=null;
 function chooseSolo(id){chosenSolo=id;previewSolo()}
-function calcSolo(){const e=current(),ids=rotation(editingBase(e)).playing;if(!ids.includes(chosenSolo))throw Error('Solospieler auswählen.');const n=Number($('soloPoints').value);if($('soloPoints').value===''||!Number.isInteger(n)||n<0)throw Error('Gültige Tackenzahl eingeben.');const bock=editingBock(e),won=!$('soloLost').checked,points={};ids.forEach(id=>points[id]=(id===chosenSolo?(won?3:-3):(won?-1:1))*n*(bock?bockFactor():1));return {points,bock,bockFactor:bock?bockFactor():1,solo:true,soloPlayer:chosenSolo,soloType:document.querySelector('input[name="soloKind"]:checked')?.value||'Damen-Solo',soloWon:won,triggers:readGameTriggers()}}
+function calcSolo(){const e=current(),ids=rotation(editingBase(e)).playing;if(!ids.includes(chosenSolo))throw Error('Solospieler auswählen.');const n=Number($('soloPoints').value);if($('soloPoints').value===''||!Number.isInteger(n)||n<0)throw Error('Gültige Tackenzahl eingeben.');const bock=editingBock(e),won=!$('soloLost').checked,points={};ids.forEach(id=>points[id]=(id===chosenSolo?(won?3:-3):(won?-1:1))*n*(bock?bockFactor(e):1));return {points,bock,bockFactor:bock?bockFactor(e):1,solo:true,soloPlayer:chosenSolo,soloType:document.querySelector('input[name="soloKind"]:checked')?.value||'Damen-Solo',soloWon:won,triggers:readGameTriggers()}}
 function previewSolo(){const e=current();if(!e||!$('soloPreview'))return;const status=$('soloStatus');if(status)status.textContent=chosenSolo?'✓ Solospieler: '+name(chosenSolo):'Noch kein Solospieler ausgewählt.';document.querySelectorAll('.seat.pickable').forEach(el=>{const id=el.getAttribute('onclick')?.match(/chooseSolo\('([^']+)'\)/)?.[1];el.classList.toggle('selected',chosenSolo===id)});const err=$('roundError');if(err&&chosenSolo)err.style.display='none';if(!chosenSolo){$('soloPreview').innerHTML='<p class="muted">Solospieler am Tisch auswählen.</p>';return}if($('soloPoints').value===''){$('soloPreview').innerHTML='<p class="muted">Jetzt 0–7 wählen oder 8–16 aufklappen.</p>';return}try{const r=calcSolo();$('soloPreview').innerHTML='<h3>Automatische Verteilung</h3>'+Object.entries(r.points).map(([id,n])=>`<div class="row"><span>${esc(name(id))}</span><b class="${n>=0?'good':'bad'}">${n>0?'+':''}${n} Tacken</b></div>`).join('')}catch(err){$('soloPreview').innerHTML=`<p class="muted">${esc(err.message)}</p>`}}
 function saveSolo(){const e=current();if(!assertOpen(e))return;let r;try{r=calcSolo()}catch(err){return roundError(err.message)}if(editingLastRoundId){saveCorrectedRound(r);return}const rot=rotation(e);e.rounds.push({id:uid(),at:Date.now(),...r,durationMs:e.roundStartedAt?Date.now()-e.roundStartedAt:null,tackValue:Number(e.settingsSnapshot?.tack??db.settings.tack),mixer:rot.mixer,playing:[...rot.playing],sitting:[...rot.sitting]});e.roundStartedAt=Date.now();e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo).map(x=>x.soloPlayer))];chosenSolo=null;save();go('evening')}
 function hochzeit(){const e=current();if(!assertOpen(e))return '<div class="card">Abend abgeschlossen.</div>';const rot=rotation(e),order=orderOf(e),assigned={};sequence(order.length).forEach((p,i)=>assigned[p]=order[i]);return `<div class="card"><h2>♛ Hochzeit erfassen</h2><p class="round-guide">Hochzeiter direkt am Kartentisch antippen. Die Sondertacken werden sofort gebucht: +3 für den Hochzeiter, je −1 für die drei anderen Aktiven.</p><p>★ Mischer: <b>${esc(name(rot.mixer))}</b> · bleibt bei Hochzeit stehen</p>${table(e.present.length,assigned,'hochzeit',rot)}<p class="mini">${rot.sitting.length?'Setzen aus: '+rot.sitting.map(id=>esc(name(id))).join(', '):'Alle vier spielen.'}</p><div class="actions">${button('Abbrechen',"go('evening')")}</div></div>`}
 
-function chooseHochzeit(id){const e=current();if(!assertOpen(e))return;const rot=rotation(e);if(!rot.playing.includes(id))return;const factor=bockRemaining(e)>0?bockFactor():1;const points={};rot.playing.forEach(p=>points[p]=(p===id?3:-1)*factor);e.specials.push({id:uid(),type:'hochzeit',at:Date.now(),player:id,points,bock:factor>1,bockFactor:factor,playing:[...rot.playing],mixer:rot.mixer,beforeRound:rot.number});save();go('evening')}
+function chooseHochzeit(id){const e=current();if(!assertOpen(e))return;const rot=rotation(e);if(!rot.playing.includes(id))return;const factor=bockRemaining(e)>0?bockFactor(e):1;const points={};rot.playing.forEach(p=>points[p]=(p===id?3:-1)*factor);e.specials.push({id:uid(),type:'hochzeit',at:Date.now(),player:id,points,bock:factor>1,bockFactor:factor,tackValue:Number(e.settingsSnapshot?.tack??db.settings.tack),playing:[...rot.playing],mixer:rot.mixer,beforeRound:rot.number});save();go('evening')}
 async function removeSpecial(id){const e=current();if(!assertOpen(e)||!await appConfirm('Hochzeit-Sonderbuchung löschen?'))return;e.specials=e.specials.filter(s=>s.id!==id);save();render()}
 async function removeRound(id){const e=current();if(!assertOpen(e)||!await appConfirm('Runde löschen? Die Bockfolge wird anschließend neu berechnet.'))return;e.rounds=e.rounds.filter(r=>r.id!==id);e.soloPlayers=[...new Set(e.rounds.filter(x=>x.solo).map(x=>x.soloPlayer))];save();render()}
 function outstandingByPlayer(){
@@ -2725,19 +2736,19 @@ function results(){
  const body=rows.map(x=>{
   const game=x.present?t[x.id]*Number(cfg.tack??db.settings.tack):null;
   const solo=x.present?(e.historical?0:(soloCount(e,x.id)?0:Number(cfg.soloFee??db.settings.soloFee))):null;
-  const paid=paidAmount(e,x.id),rest=Math.max(0,Math.round((x.fee-paid)*100)/100);
+  const paid=paidAmount(e,x.id),delta=Math.round((x.fee-paid)*100)/100,rest=Math.max(0,delta);
   const status=e.historical?'✓':!x.present?(rest>0?'Offen':'✓'):rest>0?`<label class="paid-check" title="Vollständig bezahlt"><input type="checkbox" aria-label="${esc(name(x.id))} vollständig bezahlt" onchange="if(this.checked)payEveningFull('${x.id}')"></label>`:'✓';
   return `<tr><td class="bill-name">${esc(name(x.id))}${x.present?'':'<small class="bill-absent">abwesend</small>'}</td>
    <td class="${game===null?'':game>=0?'good':'bad'}">${game===null?'–':(game>0?'+':'')+euro(game)}</td>
    <td>${solo===null?'–':euro(solo)}</td>
-   <td class="bill-total"><b>${euro(x.fee)}</b></td>
+   <td class="bill-total"><b>${euro(x.fee)}</b>${delta<-.001?`<small class="bad" style="display:block">Guthaben ${euro(-delta)}</small>`:''}</td>
    <td class="bill-paid">${status}</td></tr>`;
  }).join('');
  return `<div class="card"><h2>Abrechnung ${esc(dateDE(e.date))}</h2>
  <p class="mini">${e.historical?'Historischer Nachtrag · bereits bezahlt · ':''}Gastgeber: ${esc(name(e.host))} · ${isClosed(e)?'Abgeschlossen':'Noch offen'} · Start ${stamp(e.startedAt)} · Ende ${stamp(e.endedAt)}</p>
  <div class="bill-caption">${e.historical&&e.historicalMode==='summary'?'Historischer Endbetrag einschließlich bereits berücksichtigter Gebühren; keine erneute Belastung.':'Startgebühr '+euro(cfg.startFee??db.settings.startFee)+' pro anwesendem Spieler bereits im Gesamtbetrag enthalten.'}</div>
  <div class="bill-wrap"><table class="bill-table"><thead><tr><th>Spieler</th><th>Spiel +/−</th><th>Solo</th><th>Gesamt</th><th title="Vollständig bezahlt">✓</th></tr></thead><tbody>${body}</tbody></table></div>
- <p class="muted">Nur Spielverluste erhöhen die Zahlung an die Kasse. Abwesende zahlen den höchsten Gesamtbetrag eines anwesenden Spielers.</p>
+ <p class="muted">Nur Spielverluste erhöhen die Zahlung an die Kasse. Abwesende zahlen den höchsten Gesamtbetrag eines anwesenden Spielers. Guthaben nach nachträglichen Korrekturen bleiben als Zahlung verbucht und müssen separat ausgeglichen bzw. storniert werden.</p>
  <div class="preview"><h3>Kasse</h3>
  <div class="row"><span>Gesamt (Soll)</span><b>${euro(sum)}</b></div>
  <div class="row"><span>${e.historical?'Historisch beglichen':'Bereits bezahlt'}</span><b class="good">${euro(received)}</b></div>
@@ -3042,8 +3053,15 @@ function statistics(){
  if(statisticsYear!=='all'&&!years.includes(statisticsYear))statisticsYear=years[0]||String(new Date().getFullYear());
  const selected=statisticsYear;
  const evenings=db.evenings.filter(e=>selected==='all'||String(e.date||'').startsWith(selected+'-'));
- const rate=e=>Number(e.historicalStats?.tackRate??db.settings.tack);
- const gameAmount=(e,id)=>e.historicalMode==='stats'?Number(e.historicalStats?.players?.[id]?.tacken||0)*rate(e):e.historicalMode==='summary'?null:(totals(e)[id]||0)*Number(db.settings.tack);
+ const rate=e=>Number(e.historicalStats?.tackRate??e.settingsSnapshot?.tack??db.settings.tack);
+ const gameAmount=(e,id)=>{
+  if(e.historicalMode==='stats')return Number(e.historicalStats?.players?.[id]?.tacken||0)*rate(e);
+  if(e.historicalMode==='summary')return null;
+  const fallback=Number(e.settingsSnapshot?.tack??db.settings.tack);
+  const rounds=(e.rounds||[]).reduce((sum,r)=>sum+Number(r.points?.[id]||0)*Number(r.tackValue??fallback),0);
+  const specials=(e.specials||[]).reduce((sum,x)=>sum+Number(x.points?.[id]||0)*Number(x.tackValue??fallback),0);
+  return rounds+specials;
+ };
  const statsFor=(es,p)=>{
   let nights=0,rounds=0,allEuro=0,ratedEuro=0,solos=0,weddings=0,wins=0,losses=0,unknown=0;
   const history=[];
@@ -3127,11 +3145,11 @@ function resultsOverview(){
  const makeResultCard=e=>{
   if(e.historicalMode==='stats')return historicalResultCard(e);
   const t=totals(e),rows=dueRows(e);
-  const lines=rows.map(r=>({r,game:r.present?(t[r.id]||0)*db.settings.tack:null})).sort((a,b)=>(b.game??-Infinity)-(a.game??-Infinity)).map((x,i)=>{
+  const cfg=e.settingsSnapshot||db.settings;const lines=rows.map(r=>({r,game:r.present?(e.historicalMode==='summary'?null:(e.rounds||[]).reduce((v,x)=>v+Number(x.points?.[r.id]||0)*Number(x.tackValue??cfg.tack),0)+(e.specials||[]).reduce((v,x)=>v+Number(x.points?.[r.id]||0)*Number(x.tackValue??cfg.tack),0)):null})).sort((a,b)=>(b.game??-Infinity)-(a.game??-Infinity)).map((x,i)=>{
    const {r,game}=x;
    return `<div class="result-rank-row"><span class="result-rank-num">${game===null?'–':i+1}</span><span class="result-rank-name">${esc(name(r.id))}${r.present?'':'<small>abwesend</small>'}</span><span class="result-rank-values"><b class="${game===null?'':game>=0?'good':'bad'}">${game===null?'–':(game>0?'+':'')+euro(game)}</b><small>Kasse ${euro(r.fee)}</small></span></div>`;
   }).join('');
-  return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(dateDE(e.date))}</h3><div class="mini">${esc(name(e.host))}${e.historical?' · Nachtrag':''}</div></div>${button('Öffnen',`openResultsEvening('${e.id}')`)}</div><div class="bill-caption">${e.historical&&e.historicalMode==='summary'?'Historische Endbeträge inkl. Gebühren':'Startgebühr '+euro(db.settings.startFee)+' inklusive'}</div><div class="result-rank-list">${lines}</div></div>`;
+  return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(dateDE(e.date))}</h3><div class="mini">${esc(name(e.host))}${e.historical?' · Nachtrag':''}</div></div>${button('Öffnen',`openResultsEvening('${e.id}')`)}</div><div class="bill-caption">${e.historical&&e.historicalMode==='summary'?'Historische Endbeträge inkl. Gebühren':'Startgebühr '+euro((e.settingsSnapshot||db.settings).startFee)+' inklusive'}</div><div class="result-rank-list">${lines}</div></div>`;
  };
  const cards=chosen.slice(0,4).map(makeResultCard).join('');
  const older=chosen.length>4?`<details class="card"><summary>Ältere Spielabende anzeigen (${chosen.length-4})</summary><div style="margin-top:12px">${chosen.slice(4).map(makeResultCard).join('')}</div></details>`:'';

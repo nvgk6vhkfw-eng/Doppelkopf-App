@@ -1,8 +1,9 @@
 /* Doppelkopf Club – Offline-Cache, ohne Server oder Datenbank. */
-const CACHE_NAME = 'doppelkopf-club-v2.0.23';
+const CACHE_NAME = 'doppelkopf-club-v2.0.26';
 const APP_SHELL = [
   './',
   './index.html',
+  './app.css',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
@@ -34,7 +35,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request).then(response => {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+        caches.open(CACHE_NAME).then(cache => cache.put('./index.html',
+  './app.css', copy));
         return response;
       }).catch(() => caches.match('./index.html').then(cached => cached || caches.match('./')))
     );

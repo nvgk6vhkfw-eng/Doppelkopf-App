@@ -1263,7 +1263,7 @@ function statistics(){
  const evenings=db.evenings.filter(e=>selected==='all'||String(e.date||'').startsWith(selected+'-'));
  const rate=e=>Number(e.historicalStats?.tackRate??e.settingsSnapshot?.tack??db.settings.tack);
  const gameAmount=(e,id)=>{
-  if(e.historicalMode==='stats')return Number(e.historicalStats?.players?.[id]?.tacken||0)*rate(e);
+  if(e.historicalMode==='stats'){const x=e.historicalStats?.players?.[id]||{};return Number.isInteger(x.euroCents)?x.euroCents/100:Number(x.tacken||0)*rate(e);}
   if(e.historicalMode==='summary')return null;
   const fallback=Number(e.settingsSnapshot?.tack??db.settings.tack);
   const rounds=(e.rounds||[]).reduce((sum,r)=>sum+Number(r.points?.[id]||0)*Number(r.tackValue??fallback),0);
@@ -1303,6 +1303,7 @@ function statistics(){
  const money=n=>(n>0?'+':'')+euro(n);
  const totalRounds=evenings.reduce((n,e)=>n+(e.historicalMode==='stats'?Number(e.historicalStats?.totalRounds||0):(e.rounds||[]).length),0);
  const totalSolos=data.reduce((n,x)=>n+x.solos,0);
+ const totalBockRounds=evenings.reduce((n,e)=>n+Number(e.historicalStats?.bockRounds||0)+(e.rounds||[]).filter(r=>r.bock).length,0);
  const recordSet=es=>{
   const players=db.players.filter(p=>!p.guest).map(p=>statsFor(es,p));
   const entries=players.flatMap(x=>x.history.map(h=>({...h,player:x.p.name})));
@@ -1343,7 +1344,7 @@ function statistics(){
  const yearRows=years.map(y=>{const es=db.evenings.filter(e=>String(e.date||'').startsWith(y+'-'));const count=es.reduce((n,e)=>n+(e.historicalMode==='stats'?Number(e.historicalStats?.totalRounds||0):(e.rounds||[]).length),0);return `<tr><td>${y}</td><td>${es.length}</td><td>${count}</td></tr>`}).join('');
  return `<div class="card stats-modern-head"><div class="stats-headbar"><button type="button" class="stats-back" onclick="go('resultsHub')" aria-label="Zurück zu Ergebnisse und Statistiken"><span aria-hidden="true">‹</span> Ergebnisse & Statistiken</button><h2>Clubstatistik</h2></div>
  <div class="stats-year-row"><label for="statsYearPicker">Zeitraum</label><select id="statsYearPicker" onchange="statisticsYear=this.value;statisticsPlayer=null;render()"><option value="all" ${selected==='all'?'selected':''}>Alle Jahre</option>${years.map(y=>`<option value="${y}" ${selected===y?'selected':''}>${y}</option>`).join('')}</select></div>
- <div class="stats-kpi-grid"><div><strong>${evenings.length}</strong><span>Spielabende</span></div><div><strong>${totalRounds}</strong><span>Runden</span></div><div><strong>${totalSolos}</strong><span>Soli</span></div><div><strong>${data.reduce((n,x)=>n+x.weddings,0)}</strong><span>Hochzeiten</span></div></div></div>
+ <div class="stats-kpi-grid"><div><strong>${evenings.length}</strong><span>Spielabende</span></div><div><strong>${totalRounds}</strong><span>Runden</span></div><div><strong>${totalSolos}</strong><span>Soli</span></div><div><strong>${data.reduce((n,x)=>n+x.weddings,0)}</strong><span>Hochzeiten</span></div><div><strong>${totalBockRounds}</strong><span>Nachgetragene Bockrunden</span></div></div></div>
  <div class="card stats-rank-card"><div class="stats-section-heading"><h3>Clubrangliste</h3><small>Ø Ergebnis je Runde</small></div>
  <div class="stats-rank-list">${data.map((x,i)=>`<button class="stats-rank-row" type="button" onclick="openPlayerProfile('${x.p.id}')" aria-label="Statistik ${esc(x.p.name)}, ${x.rounds} Runden anzeigen">
  <span class="stats-rank-place">${x.avg===null?'–':data.slice(0,i+1).filter(z=>z.avg!==null).length}</span>
@@ -1422,23 +1423,28 @@ function openResultsEvening(id){eveningId=id;go('results')}
 // V1.8.11: Statistical-only historical entry. No payment/cash mutations.
 let historicalDraft=null;
 function initHistoricalDraft(){
- return {date:new Date().toLocaleDateString('sv-SE'),host:db.players.find(p=>!p.guest)?.id||'',totalRounds:'',players:Object.fromEntries(db.players.map(p=>[p.id,{present:!p.guest,tacken:'',solos:0,weddings:0,rounds:''}]))};
+ return {date:new Date().toLocaleDateString('sv-SE'),host:db.players.find(p=>!p.guest)?.id||'',totalRounds:'',bockRounds:'',players:Object.fromEntries(db.players.map(p=>[p.id,{present:!p.guest,euro:'',solos:0,weddings:0}]))};
 }
 function historicalEntry(){
  if(!historicalDraft)historicalDraft=initHistoricalDraft();
- const d=historicalDraft,done=db.evenings.filter(e=>e.historicalMode==='stats').length;
- return `<div class="card"><div class="row"><h2>Spielabend nachtragen</h2>${button('Zurück',"go('settings');openSettingsSection('fees')")}</div>
- <p class="mini">Alte Papierzettel · nur Statistik · keine Kassenbuchungen</p><p class="mini">${done} historische Spielabende bereits mit der neuen Maske erfasst.</p>
- <label>Datum des Spielabends</label><input type="date" value="${esc(d.date)}" onchange="historicalDraft.date=this.value">
- <label>Bei wem wurde gespielt?</label><select onchange="historicalDraft.host=this.value">${db.players.map(p=>`<option value="${p.id}" ${d.host===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
- <label>Gespielte Runden des Abends (freiwillig)</label><input type="number" min="0" step="1" inputmode="numeric" value="${esc(d.totalRounds)}" oninput="historicalDraft.totalRounds=this.value" placeholder="z. B. 28">
- <h3>Spieler & Endstände</h3><p class="mini">Bitte den <b>letzten Tackenstand</b> aus jeder Spalte eingeben, z. B. −2200 oder +1320. Nicht die 5/10 € Gebühren aus der Kassenabrechnung.</p>
- ${db.players.map(p=>{const x=d.players[p.id]||{present:false,tacken:'',solos:0,weddings:0,rounds:''};return `<div class="historical-person"><div class="row"><b>${esc(p.name)}</b><label class="check"><input type="checkbox" ${x.present?'checked':''} onchange="historicalSet('${p.id}','present',this.checked);render()"> Dabei</label></div>${x.present?`<div class="historical-grid">
- <div><label>Tacken-Endstand (+/−)</label><input type="text" inputmode="text" value="${esc(x.tacken)}" oninput="historicalSet('${p.id}','tacken',this.value)" placeholder="z. B. −2200"></div>
- <div><label>Eigene gespielte Runden (freiwillig)</label><input type="number" min="0" step="1" inputmode="numeric" value="${esc(x.rounds)}" oninput="historicalSet('${p.id}','rounds',this.value)" placeholder="z. B. 19"></div>
- <div><label>Soli</label><div class="historical-counter"><button type="button" onclick="historicalCounter('${p.id}','solos',-1)">−</button><b>${x.solos}</b><button type="button" onclick="historicalCounter('${p.id}','solos',1)">+</button></div></div>
- <div><label>Hochzeiten</label><div class="historical-counter"><button type="button" onclick="historicalCounter('${p.id}','weddings',-1)">−</button><b>${x.weddings}</b><button type="button" onclick="historicalCounter('${p.id}','weddings',1)">+</button></div></div></div>`:''}</div>`}).join('')}
- <div class="historical-stat-note"><b>Statistik, keine Kasse</b><p class="mini">Reine Tacken-Endstände werden mit dem gültigen Tackenwert in Euro umgerechnet. Fehlende persönliche Rundenzahlen werden nicht geschätzt. Auch Abwesende erhalten keine Gebühren.</p></div>
+ const d=historicalDraft,done=db.evenings.filter(e=>e.historical===true).length;
+ const active=db.players.filter(p=>!p.guest&&d.players[p.id]?.present);
+ const totalEuro=active.reduce((a,p)=>a+(Number(String(d.players[p.id].euro||'').replace(',','.'))||0),0);
+ return `<div class="card historical-entry-card"><div class="row"><h2>Spielabend nachtragen</h2>${button('Zurück',"go('settings');openSettingsSection('fees')")}</div>
+ <p class="mini">Vergangene Spielabende für die Clubstatistik · ohne Kassenbuchung</p><p class="mini">${done} historische Spielabende gespeichert.</p>
+ <div class="historical-section"><h3>1 · Spielabend</h3><div class="historical-grid">
+ <div><label>Datum</label><input type="date" value="${esc(d.date)}" onchange="historicalDraft.date=this.value"></div>
+ <div><label>Gesamte Runden</label><input type="number" min="1" max="1000" step="1" inputmode="numeric" value="${esc(d.totalRounds)}" oninput="historicalDraft.totalRounds=this.value" placeholder="z. B. 28"></div>
+ <div><label>Gespielte Bockrunden</label><input type="number" min="0" max="1000" step="1" inputmode="numeric" value="${esc(d.bockRounds)}" oninput="historicalDraft.bockRounds=this.value" placeholder="z. B. 4"></div>
+ <div><label>Gastgeber</label><select onchange="historicalDraft.host=this.value">${db.players.filter(p=>!p.guest).map(p=>`<option value="${p.id}" ${d.host===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ </div></div>
+ <div class="historical-section"><h3>2 · Wer war dabei?</h3><p class="mini">Anwesende Stammspieler auswählen. Nicht ausgewählte Spieler gelten als abwesend.</p>
+ ${db.players.filter(p=>!p.guest).map(p=>{const x=d.players[p.id];return `<div class="historical-person"><div class="row"><b>${esc(p.name)}</b><label class="check"><input type="checkbox" ${x.present?'checked':''} onchange="historicalSet('${p.id}','present',this.checked);render()"> Dabei</label></div>${x.present?`<div class="historical-grid">
+ <div><label>Gesamtgewinn / -verlust (€)</label><input type="text" inputmode="decimal" value="${esc(x.euro)}" oninput="historicalSet('${p.id}','euro',this.value)" placeholder="z. B. +25,00 oder -10,00"></div>
+ <div><label>Soli gespielt</label><div class="historical-counter"><button type="button" onclick="historicalCounter('${p.id}','solos',-1)">−</button><b>${x.solos}</b><button type="button" onclick="historicalCounter('${p.id}','solos',1)">+</button></div></div>
+ <div><label>Hochzeiten gehabt</label><div class="historical-counter"><button type="button" onclick="historicalCounter('${p.id}','weddings',-1)">−</button><b>${x.weddings}</b><button type="button" onclick="historicalCounter('${p.id}','weddings',1)">+</button></div></div>
+ </div>`:''}</div>`}).join('')}</div>
+ <div class="historical-stat-note"><b>Kontrolle der Ergebnisse</b><p class="mini">Die Gewinne und Verluste müssen zusammen 0,00 € ergeben. Die Namen bei Soli und Hochzeiten ergeben sich aus den jeweiligen Spielerangaben. Solo-Arten werden nicht erfasst.</p><div class="row"><span>Aktuelle Gesamtsumme</span><b class="${Math.abs(totalEuro)<0.005?'good':'bad'}">${euro(totalEuro)}</b></div></div>
  <p id="historicalEntryError" class="bad" role="alert"></p><div class="actions">${button('Spielabend speichern','saveHistoricalStats()','primary')}${button('Abbrechen',"historicalDraft=null;go('home')")}</div></div>`;
 }
 function historicalSet(id,key,value){if(!historicalDraft?.players[id])return;historicalDraft.players[id][key]=value}
@@ -1450,32 +1456,30 @@ function saveHistoricalStats(){
  const ids=Object.keys(d.players).filter(id=>d.players[id].present);
  if(ids.length<4||ids.length>6)return historicalError('Bitte 4 bis 6 anwesende Spieler auswählen.');
  if(!ids.includes(d.host))return historicalError('Der Gastgeber muss anwesend sein.');
- const total=d.totalRounds===''?null:Number(d.totalRounds);
- if(total!==null&&(!Number.isInteger(total)||total<1||total>1000))return historicalError('Bitte eine gültige Gesamtrundenzahl eingeben oder das Feld freilassen.');
- const players={};let sum=0,knownRounds=0,allKnown=true;
+ const total=d.totalRounds===''?null:Number(d.totalRounds),bock=d.bockRounds===''?0:Number(d.bockRounds);
+ if(total!==null&&(!Number.isInteger(total)||total<1||total>1000))return historicalError('Bitte eine gültige Rundenzahl eingeben.');
+ if(!Number.isInteger(bock)||bock<0||bock>1000||(total!==null&&bock>total))return historicalError('Bitte eine gültige Anzahl Bockrunden eingeben.');
+ const players={};let sumCents=0;
  for(const id of ids){
-  const x=d.players[id],raw=String(x.tacken).trim().replace(/\s/g,'').replace('−','-').replace(/^\+/,'');
-  if(!/^-?\d+$/.test(raw))return historicalError('Bitte für '+name(id)+' einen ganzen Tacken-Endstand mit Vorzeichen eingeben.');
-  const tacken=Number(raw);if(!Number.isSafeInteger(tacken)||Math.abs(tacken)>1000000)return historicalError('Ungewöhnlicher Tackenstand bei '+name(id));
+  const x=d.players[id],raw=String(x.euro).trim().replace(/\s/g,'').replace(/€/g,'').replace(',','.');
+  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw))return historicalError('Bitte für '+name(id)+' einen Gewinn oder Verlust in Euro eingeben.');
+  const amount=Number(raw);if(!Number.isFinite(amount)||Math.abs(amount)>1000000)return historicalError('Ungültiger Eurobetrag bei '+name(id));
+  const cents=Math.round(amount*100);
+  if(Math.abs(amount*100-cents)>0.0001)return historicalError('Bitte höchstens zwei Nachkommastellen bei '+name(id)+' eingeben.');
   const solos=Number(x.solos),weddings=Number(x.weddings);
   if(!Number.isInteger(solos)||solos<0||!Number.isInteger(weddings)||weddings<0)return historicalError('Soli und Hochzeiten müssen ganze Zahlen sein.');
-  const r=x.rounds===''?null:Number(x.rounds);
-  if(r!==null&&(!Number.isInteger(r)||r<1||r>1000||(total!==null&&r>total)))return historicalError('Ungültige persönliche Rundenzahl bei '+name(id));
-  if(r===null)allKnown=false;else knownRounds+=r;
-  players[id]={tacken,solos,weddings,rounds:r};sum+=tacken;
+  players[id]={euroCents:cents,solos,weddings,rounds:null,tacken:0};sumCents+=cents;
  }
- if(total!==null&&allKnown&&knownRounds!==4*total)return historicalError('Die Summe der persönlichen Runden ('+knownRounds+') muss bei vier Aktiven pro Runde genau '+(4*total)+' ergeben. Bitte die Rundenzahlen prüfen.');
- if(sum!==0)return historicalError('Die Tacken-Endstände ergeben zusammen '+sum+' statt 0. Bitte die Papierliste prüfen, bevor du speicherst.');
- const e={id:uid(),date:d.date,host:d.host,startedAt:Date.now(),endedAt:Date.now(),present:ids,seats:[],rounds:[],specials:[],soloPlayers:ids.filter(id=>players[id].solos>0),payments:{},historical:true,historicalMode:'stats',historicalStats:{totalRounds:total,players,tackRate:Number(db.settings.tack)}};
- db.evenings.push(e);save();historicalDraft=initHistoricalDraft();go('historicalEntry');alert('Spielabend für die Statistik gespeichert. Du kannst direkt den nächsten nachtragen.');
+ if(sumCents!==0)return historicalError('Die Gewinn- und Verlustbeträge ergeben zusammen '+euro(sumCents/100)+' statt 0,00 €. Bitte die Beträge prüfen.');
+ const e={id:uid(),date:d.date,host:d.host,startedAt:Date.now(),endedAt:Date.now(),present:ids,seats:[],rounds:[],specials:[],soloPlayers:ids.filter(id=>players[id].solos>0),payments:{},historical:true,historicalMode:'stats',historicalStats:{totalRounds:total,bockRounds:bock,players,tackRate:Number(db.settings.tack),currency:'EUR'}};
+ db.evenings.push(e);save();historicalDraft=initHistoricalDraft();go('historicalEntry');alert('Spielabend für die Statistik gespeichert. Keine Kassenbuchung wurde erstellt.');
 }
 function historicalResultCard(e){
  const stats=e.historicalStats||{};
- return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(dateDE(e.date))}</h3><div class="mini">Bei ${esc(name(e.host))} · Statistik-Nachtrag</div></div>${button('Öffnen',`openResultsEvening('${e.id}')`)}</div><div class="bill-wrap"><table class="bill-table result-mini"><tr><th>Spieler</th><th>Tacken</th><th>Spiel +/−</th></tr>${e.present.map(id=>{const x=stats.players?.[id]||{},v=Number(x.tacken||0)*Number(stats.tackRate||db.settings.tack);return `<tr><td>${esc(name(id))}</td><td>${x.tacken>0?'+':''}${x.tacken||0}</td><td class="${v>=0?'good':'bad'}">${v>0?'+':''}${euro(v)}</td></tr>`}).join('')}</table></div></div>`;
+ return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(dateDE(e.date))}</h3><div class="mini">Bei ${esc(name(e.host))} · Statistik-Nachtrag</div></div>${button('Öffnen',`openResultsEvening('${e.id}')`)}</div><div class="mini">${stats.totalRounds??'–'} Runden · ${stats.bockRounds||0} Bockrunden · ${e.present.length} Anwesende</div><div class="bill-wrap"><table class="bill-table result-mini"><tr><th>Spieler</th><th>Gewinn / Verlust</th></tr>${e.present.map(id=>{const x=stats.players?.[id]||{},v=Number.isInteger(x.euroCents)?x.euroCents/100:Number(x.tacken||0)*Number(stats.tackRate||db.settings.tack);return `<tr><td>${esc(name(id))}</td><td class="${v>=0?'good':'bad'}">${v>0?'+':''}${euro(v)}</td></tr>`}).join('')}</table></div></div>`;
 }
 function historicalResult(e){const stats=e.historicalStats||{};
- return `<div class="card"><h2>Statistik-Nachtrag · ${esc(dateDE(e.date))}</h2><p>Bei ${esc(name(e.host))} · ${stats.totalRounds||'–'} Runden insgesamt</p><p class="mini">Nur für die Statistik, keine Kassenabrechnung.</p>
- <div class="bill-wrap"><table class="bill-table"><tr><th>Spieler</th><th>Tacken</th><th>Euro</th><th>Runden</th><th>Solo</th><th>Hochzeit</th></tr>${e.present.map(id=>{const x=stats.players?.[id]||{},v=Number(x.tacken||0)*Number(stats.tackRate||db.settings.tack);return `<tr><td>${esc(name(id))}</td><td>${x.tacken||0}</td><td>${euro(v)}</td><td>${x.rounds??'–'}</td><td>${x.solos||0}</td><td>${x.weddings||0}</td></tr>`}).join('')}</table></div><div class="actions">${button('Zurück',"go('resultsOverview')")}</div></div>`;
+ return `<div class="card"><h2>Statistik-Nachtrag · ${esc(dateDE(e.date))}</h2><p>Bei ${esc(name(e.host))} · ${stats.totalRounds??'–'} Runden · ${stats.bockRounds||0} Bockrunden</p><p class="mini">Nur für die Statistik, keine Kassenabrechnung.</p><div class="bill-wrap"><table class="bill-table"><tr><th>Spieler</th><th>Gewinn / Verlust</th><th>Soli</th><th>Hochzeiten</th></tr>${e.present.map(id=>{const x=stats.players?.[id]||{},v=Number.isInteger(x.euroCents)?x.euroCents/100:Number(x.tacken||0)*Number(stats.tackRate||db.settings.tack);return `<tr><td>${esc(name(id))}</td><td class="${v>=0?'good':'bad'}">${v>0?'+':''}${euro(v)}</td><td>${x.solos||0}</td><td>${x.weddings||0}</td></tr>`}).join('')}</table></div><p class="mini">Anwesend: ${e.present.map(id=>esc(name(id))).join(', ')}<br>Abwesend: ${db.players.filter(p=>!p.guest&&!e.present.includes(p.id)).map(p=>esc(p.name)).join(', ')||'–'}</p><div class="actions">${button('Zurück',"go('resultsOverview')")}</div></div>`;
 }
 
 try{

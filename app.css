@@ -1554,3 +1554,17 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .results-hub-card strong{display:block!important;font-size:17px!important;line-height:1.3!important;font-weight:750!important}
 .results-hub-card small{display:block!important;font-size:11px!important;line-height:1.35!important;color:#d7c8b3!important}
 @media(max-width:360px){.results-hub-tiles{gap:8px!important}.results-hub-card{min-height:132px!important;padding:13px 6px!important}.results-hub-card strong{font-size:15px!important}}
+
+/* V2.0.33 · übersichtliche historische Statistik-Nachträge */
+.historical-entry-card .historical-section{margin:18px 0;padding-top:12px;border-top:1px solid rgba(181,139,91,.38)}
+.historical-entry-card .historical-section h3{margin:0 0 8px;color:var(--accent,#b58b5b)}
+.historical-entry-card .historical-person{padding:12px;margin:10px 0;border:1px solid rgba(181,139,91,.42);border-radius:13px;background:rgba(130,130,130,.055)}
+.historical-entry-card .historical-person>.row{align-items:center}
+.historical-entry-card .historical-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.historical-entry-card .historical-grid>div{min-width:0}
+.historical-entry-card .historical-grid label{display:block;font-size:12px;line-height:1.3;margin-bottom:5px}
+.historical-entry-card .historical-grid input,.historical-entry-card .historical-grid select{width:100%;min-width:0}
+.historical-entry-card .historical-counter{display:flex;align-items:center;gap:10px}
+.historical-entry-card .historical-counter button{min-width:38px;min-height:38px}
+.historical-entry-card .historical-counter b{min-width:24px;text-align:center}
+@media(max-width:380px){.historical-entry-card .historical-grid{grid-template-columns:1fr}}

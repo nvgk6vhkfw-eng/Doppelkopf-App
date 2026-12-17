@@ -1464,3 +1464,34 @@ body[data-theme="light"] .compact-evening #winnerStatus.round-guide{color:#8c4a3
 .stats-detail>summary::marker{content:""}
 .stats-detail>summary::after{content:"⌄";display:inline-block;flex:0 0 auto;font-size:22px;line-height:1;color:var(--accent,#e4b47c);transform:none!important;transition:none}
 .stats-detail[open]>summary::after{transform:none!important}
+
+
+/* V2.0.29 · übersichtliche Spieler- und Partnerschaftsstatistiken */
+.stats-profile-card{padding:17px!important}
+.stats-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.stats-profile-heading h3{margin:3px 0 0;font-size:23px}
+.stats-eyebrow{font-size:10px;letter-spacing:1.3px;font-weight:800;opacity:.65}
+.stats-profile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-profile-metric{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #a9815b45;border-radius:13px;background:#a9815b0d;min-width:0}
+.stats-profile-metric span,.stats-record-grid span{font-size:11px;opacity:.72}
+.stats-profile-metric strong{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats-profile-extras{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.stats-profile-extras span{padding:6px 10px;border-radius:20px;background:#a9815b18;font-size:12px;font-weight:700}
+.stats-subheading{margin:20px 0 9px!important;font-size:16px!important}
+.stats-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-record-grid>div{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #a9815b45;border-radius:12px}
+.stats-record-grid strong{font-size:18px;font-variant-numeric:tabular-nums}
+.stats-history-list{display:flex;flex-direction:column;gap:0}
+.stats-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid #a9815b35}
+.stats-history-row>span{min-width:0}
+.stats-history-row small{display:block;font-size:11px;opacity:.7;margin-top:3px;line-height:1.4}
+.stats-history-row>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats-pair-list{display:flex;flex-direction:column;gap:13px}
+.stats-pair-item{padding:11px 12px;border:1px solid #a9815b40;border-radius:12px;background:#a9815b09}
+.stats-pair-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.stats-pair-top strong{font-size:14px}
+.stats-pair-top b{font-size:17px;font-variant-numeric:tabular-nums}
+.stats-pair-track{height:7px;border-radius:10px;background:#a9815b25;overflow:hidden}
+.stats-pair-track span{display:block;height:100%;border-radius:10px;background:var(--lux-accent,var(--accent,#b8895c))}
+.stats-pair-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-size:11px;opacity:.82}
+@media(min-width:560px){.stats-profile-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}

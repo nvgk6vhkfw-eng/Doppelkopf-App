@@ -1,5 +1,5 @@
 /* Doppelkopf Club – Offline-Cache, ohne Server oder Datenbank. */
-const CACHE_NAME = 'doppelkopf-club-v2.0.33';
+const CACHE_NAME = 'doppelkopf-club-v2.0.34';
 const APP_SHELL = [
   './',
   './index.html',

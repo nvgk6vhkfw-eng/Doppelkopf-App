@@ -1596,3 +1596,11 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .historical-entry-card .historical-sign-picker button{min-width:42px;width:42px;min-height:48px;height:100%}
 .historical-entry-card .historical-money-row input{grid-column:1;grid-row:1;height:54px;font-size:18px}
 .historical-entry-card .historical-top-grid{align-items:start}
+
+/* V3.0.0 · Teilnahme- und Gewinn-/Verlustübersicht */
+.stats-attendance-table{min-width:590px;width:100%;font-variant-numeric:tabular-nums}
+.stats-attendance-table th,.stats-attendance-table td{padding:9px 7px;text-align:right;white-space:nowrap}
+.stats-attendance-table th:first-child{text-align:left;position:sticky;left:0;background:var(--card-bg,#173d30)}
+.stats-attendance-table thead th{font-size:10px;line-height:1.2;white-space:normal}
+.stats-attendance-table tbody th{font-size:12px}
+.stats-attendance-table td{font-size:12px}

@@ -1587,3 +1587,12 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .historical-entry-card .historical-counter b{flex:1;text-align:center}
 @media(max-width:430px){.historical-entry-card .historical-top-grid{grid-template-columns:1fr 1fr;gap:14px 10px}.historical-entry-card .historical-count-grid{gap:10px}}
 @media(max-width:360px){.historical-entry-card .historical-top-grid,.historical-entry-card .historical-count-grid{grid-template-columns:1fr}}
+
+/* V2.0.35 · Datums- und Betragseingabe sowie Live-Prüfung */
+.historical-entry-card .historical-date-field{grid-column:1/-1}
+.historical-entry-card .historical-date-field input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:54px;padding:10px 12px;font-size:17px;line-height:1.2;text-align:left;-webkit-appearance:none;appearance:none}
+.historical-entry-card .historical-money-row{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.historical-entry-card .historical-sign-picker{grid-column:2;grid-row:1;align-self:stretch;align-items:stretch}
+.historical-entry-card .historical-sign-picker button{min-width:42px;width:42px;min-height:48px;height:100%}
+.historical-entry-card .historical-money-row input{grid-column:1;grid-row:1;height:54px;font-size:18px}
+.historical-entry-card .historical-top-grid{align-items:start}

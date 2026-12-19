@@ -1604,3 +1604,17 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .stats-attendance-table thead th{font-size:10px;line-height:1.2;white-space:normal}
 .stats-attendance-table tbody th{font-size:12px}
 .stats-attendance-table td{font-size:12px}
+
+/* Gemeinsamer Vereinszugang / Supabase */
+.cloud-status{font-size:.72rem;opacity:.72;margin:.25rem 0 0 auto;text-align:right}
+.cloud-status[data-state="ok"]{color:#70c99a;opacity:1}
+.cloud-status[data-state="error"]{color:#e58a83;opacity:1}
+.cloud-login-screen{position:fixed;inset:0;z-index:9999;background:#101614;display:grid;place-items:center;padding:24px}
+.cloud-login-card{width:min(100%,420px);background:#1b2420;border:1px solid #39453e;border-radius:22px;padding:26px;box-shadow:0 20px 70px #0005;color:#f4f6f4}
+.cloud-login-card h2{margin:8px 0 4px;text-align:center}
+.cloud-login-card>p{text-align:center;color:#a9b5ad;margin:0 0 24px}
+.cloud-login-mark{text-align:center;font-size:2rem;letter-spacing:.18em}
+.cloud-login-card label{display:block;margin:14px 0 6px;font-weight:650}
+.cloud-login-card input{width:100%;box-sizing:border-box}
+.cloud-login-card button{width:100%;margin-top:18px}
+.cloud-login-error{min-height:1.3em!important;color:#e58a83!important;text-align:left!important;margin:12px 0 0!important;font-size:.88rem}

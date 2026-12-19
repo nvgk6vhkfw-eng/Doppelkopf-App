@@ -1026,7 +1026,7 @@ header .brand-card{left:18px;top:7px;width:25px;height:33px;font-size:15px}
 header .brand-typography{flex:1 1 auto;min-width:0}
 header .brand-typography h1{font-size:clamp(17px,3.7vw,24px);line-height:1.15;letter-spacing:-.35px;overflow-wrap:anywhere}
 header .brand-typography h1[data-length="medium"]{font-size:clamp(15px,3.25vw,20px)}
-header .brand-typography h1[data-length="long"]{font-size:clamp(12px,2.9vw,17px)}
+header .brand-typography h1[data-length="long"]{font-size:clamp(10px,2.55vw,14px);letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
 header .brand-strapline{margin-top:5px;font-size:clamp(8px,1.65vw,10px);letter-spacing:clamp(1px,.35vw,2px);white-space:nowrap}
 header .brand-typography::after{margin-top:5px;max-width:100%}
 header .header-stats{margin-top:8px;gap:11px}
@@ -1040,6 +1040,7 @@ header .header-nav{margin-left:auto;gap:6px}
   header .brand-typography h1{font-size:clamp(15px,4vw,19px);letter-spacing:-.45px}
   header .brand-typography h1[data-length="medium"]{font-size:clamp(13px,3.45vw,17px)}
   header .brand-typography h1[data-length="long"]{font-size:clamp(11px,3vw,15px)}
+  header .brand-typography h1[data-length="long"]{font-size:clamp(10px,2.55vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
   header .brand-strapline{font-size:8px;letter-spacing:1.3px}
   header .header-nav{gap:5px}
   header .header-nav button{padding:8px 8px;font-size:12px}

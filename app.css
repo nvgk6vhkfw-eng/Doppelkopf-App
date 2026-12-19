@@ -1648,3 +1648,15 @@ header .header-nav .mode-toggle{display:inline-flex;align-items:center;justify-c
 header .header-nav .mode-toggle svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header .header-nav .mode-toggle.is-local{color:#e8b57c;-webkit-text-fill-color:#e8b57c;background:#e8b57c1a;border-color:#e8b57c77}
 @media(max-width:450px){header .header-nav .mode-toggle{width:34px;min-width:34px;height:34px;padding:6px!important}header .header-nav .mode-toggle svg{width:19px;height:19px}}
+
+/* V3.3.2: verbindlicher Statusring und jederzeitige Spielbereich-Auswahl */
+.mode-toggle{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;border:2px solid #62c99b!important;color:#62c99b!important;background:transparent!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:6px!important;transition:border-color .2s,color .2s,box-shadow .2s!important}
+.mode-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode-toggle.is-local{border-color:#d8ad70!important;color:#d8ad70!important}
+.mode-toggle[data-state="offline"],.mode-toggle[data-state="pending"]{border-color:#d8ad70!important;color:#d8ad70!important}
+.mode-toggle[data-state="busy"]{border-color:#62c99b!important;color:#62c99b!important;animation:doko-status-pulse 1s ease-in-out infinite}
+.mode-toggle[data-state="error"]{border-color:#df6262!important;color:#df6262!important}
+@keyframes doko-status-pulse{50%{opacity:.45}}
+.mode-chooser-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:22px}
+.mode-chooser-card{width:min(100%,390px);background:var(--card,#202820);color:var(--text,#f5f2e9);border:1px solid rgba(216,173,112,.35);border-radius:20px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px}
+.mode-chooser-card h2{margin:0}.mode-chooser-card p{margin:0 0 6px;color:var(--muted,#aaa)}.mode-chooser-card button{min-height:46px}.mode-chooser-card .mode-chooser-cancel{background:transparent}

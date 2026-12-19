@@ -1637,3 +1637,8 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 /* V3.2.1: Moduswechsel bewusst versteckt im Clubnamen; kein permanenter Cloud-Hinweis. */
 #modeSwitcher{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #modeSwitcher:focus-visible{outline:2px solid #e8bd83;outline-offset:5px;border-radius:6px}
+
+/* Dezente Anzeige des aktiven Spielmodus im Club-Schriftzug */
+header .mode-indicator{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:5px;width:19px;height:19px;border-radius:50%;font-family:system-ui,sans-serif;font-size:13px;line-height:1;font-weight:700;color:#75d6a5;-webkit-text-fill-color:#75d6a5;background:#75d6a51a;border:1px solid #75d6a566;filter:none;cursor:pointer}
+header .mode-indicator.is-local{color:#e8b57c;-webkit-text-fill-color:#e8b57c;background:#e8b57c1a;border-color:#e8b57c77}
+body[data-visual-style="kachel"] header .mode-indicator{font-size:12px;width:18px;height:18px;flex:0 0 18px}

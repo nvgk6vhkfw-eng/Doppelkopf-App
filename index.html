@@ -13,7 +13,7 @@
 <body>
 
 
-<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography"><h1 id="appTitle">Doppelkopf Club</h1><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div><button type="button" id="cloudStatus" class="cloud-status" onclick="toggleAppMode()" title="Zwischen Vereinscloud und lokalem Spielen wechseln">Cloud wird verbunden …</button></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
+<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography" id="modeSwitcher" role="button" tabindex="0" aria-label="Spielmodus wechseln" title="Tippen, um zwischen Vereinscloud und lokalem Spielen zu wechseln" onclick="toggleAppMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAppMode()}"><h1 id="appTitle">Doppelkopf Club</h1><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
 <main>
 <div id="app"></div>
 </main>

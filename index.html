@@ -165,8 +165,8 @@ function enterLocalMode(){
  try{
   const stored=localStorage.getItem(LOCAL_KEY);
   if(stored){const parsed=JSON.parse(stored);if(parsed&&Array.isArray(parsed.players)&&Array.isArray(parsed.evenings)&&Array.isArray(parsed.cash))db=parsed;else throw new Error('Lokaler Spielstand ist beschädigt.');}
-  else localStorage.setItem(LOCAL_KEY,JSON.stringify(db));
-  appMode='local';localStorage.setItem(MODE_KEY,'local');cloudReady=false;clearTimeout(cloudSaveTimer);setModeStatus();render();
+  else {db=fresh();db.settings={...db.settings,setupComplete:false,startHintSeen:false};localStorage.setItem(LOCAL_KEY,JSON.stringify(db));}
+  appMode='local';localStorage.setItem(MODE_KEY,'local');cloudReady=false;clearTimeout(cloudSaveTimer);setModeStatus();document.body.classList.remove('is-cloud-login');document.getElementById('cloud-login')?.remove();page='home';eveningId=null;pending=null;render();
  }catch(err){alert('Lokaler Spielstand konnte nicht geöffnet werden: '+err.message)}
 }
 async function enterCloudMode(){

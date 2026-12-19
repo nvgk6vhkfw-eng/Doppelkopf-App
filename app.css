@@ -1642,3 +1642,9 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 header .mode-indicator{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:5px;width:19px;height:19px;border-radius:50%;font-family:system-ui,sans-serif;font-size:13px;line-height:1;font-weight:700;color:#75d6a5;-webkit-text-fill-color:#75d6a5;background:#75d6a51a;border:1px solid #75d6a566;filter:none;cursor:pointer}
 header .mode-indicator.is-local{color:#e8b57c;-webkit-text-fill-color:#e8b57c;background:#e8b57c1a;border-color:#e8b57c77}
 body[data-visual-style="kachel"] header .mode-indicator{font-size:12px;width:18px;height:18px;flex:0 0 18px}
+
+/* Dezente Modusanzeige rechts in der Kopf-Navigationsleiste */
+header .header-nav .mode-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:38px;min-width:38px;height:38px;padding:7px!important;border:1px solid #75d6a566;border-radius:50%;background:#75d6a51a;color:#75d6a5;-webkit-text-fill-color:#75d6a5;cursor:pointer}
+header .header-nav .mode-toggle svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header .header-nav .mode-toggle.is-local{color:#e8b57c;-webkit-text-fill-color:#e8b57c;background:#e8b57c1a;border-color:#e8b57c77}
+@media(max-width:450px){header .header-nav .mode-toggle{width:34px;min-width:34px;height:34px;padding:6px!important}header .header-nav .mode-toggle svg{width:19px;height:19px}}

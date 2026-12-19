@@ -13,7 +13,7 @@
 <body>
 
 
-<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography" id="modeSwitcher" role="button" tabindex="0" aria-label="Spielmodus wechseln" title="Tippen, um zwischen Vereinscloud und lokalem Spielen zu wechseln" onclick="toggleAppMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAppMode()}"><h1 id="appTitle">Doppelkopf Club</h1><span id="modeIndicator" class="mode-indicator" aria-label="Vereinscloud-Modus" title="Vereinscloud-Modus">☁</span><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
+<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography" id="modeSwitcher" role="button" tabindex="0" aria-label="Spielmodus wechseln" title="Tippen, um zwischen Vereinscloud und lokalem Spielen zu wechseln" onclick="toggleAppMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAppMode()}"><h1 id="appTitle">Doppelkopf Club</h1><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
 <main>
 <div id="app"></div>
 </main>
@@ -127,9 +127,14 @@ async function loadClubCloud(){
  }catch(err){console.error('Cloud-Laden fehlgeschlagen',err);cloudReady=false;cloudLoginScreen('Verbindung fehlgeschlagen: '+err.message)}
 }
 function setModeStatus(){
- const el=document.getElementById('cloudStatus');if(!el)return;
- if(appMode==='local'){el.textContent='Lokal spielen · Zur Cloud wechseln';el.dataset.state='local';el.setAttribute('aria-label','Lokaler Spielmodus. Tippen zum Wechsel in die Vereinscloud.');}
- else {el.textContent=cloudReady?'Mit Vereinscloud verbunden · Lokal spielen':'Vereinscloud wird verbunden …';el.dataset.state=cloudReady?'ok':'';el.setAttribute('aria-label','Vereinscloud. Tippen zum Wechsel in den lokalen Spielmodus.');}
+ const el=document.getElementById('modeIndicator');if(!el)return;
+ const local=appMode==='local';
+ el.classList.toggle('is-local',local);
+ el.innerHTML=local
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10 18.2h4"/></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5h11.2a4 4 0 0 0 .4-8 6 6 0 0 0-11.4-1.2A4.6 4.6 0 0 0 6 18.5Z"/></svg>';
+ el.setAttribute('aria-label',local?'Lokaler Spielmodus':'Vereinscloud-Modus');
+ el.title=local?'Lokal spielen – tippen zum Wechsel in die Vereinscloud':'Vereinscloud – tippen zum Wechsel in den lokalen Modus';
 }
 function enterLocalMode(){
  try{
@@ -185,7 +190,7 @@ function render(){
   return;
  }
  document.body.classList.remove('is-onboarding');
- $("nav").innerHTML=page==="seating"?"":tabs.map(([p,t])=>p==="settings"?`<button class="gear-nav ${page===p?"active":""}" aria-label="Einstellungen" title="Einstellungen" onclick="go('settings')"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 1 2.5-.8 2 3.5-1.8 1.8v2.2l1.8 1.8-2 3.5-2.5-.8-2 1L14 22h-4l-.7-2.5-2-1-2.5.8-2-3.5 1.8-1.8v-2.2L2.8 10l2-3.5 2.5.8 2-1L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></button>`:button(t,`go('${p}')`,page===p?"active":"")).join("");
+ $("nav").innerHTML=page==="seating"?"":`<button type="button" id="modeIndicator" class="mode-toggle" aria-label="Spielmodus wechseln" title="Spielmodus wechseln" onclick="toggleAppMode()"></button>`+tabs.map(([p,t])=>p==="settings"?`<button class="gear-nav ${page===p?"active":""}" aria-label="Einstellungen" title="Einstellungen" onclick="go('settings')"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 1 2.5-.8 2 3.5-1.8 1.8v2.2l1.8 1.8-2 3.5-2.5-.8-2 1L14 22h-4l-.7-2.5-2.5.8-2-3.5 1.8-1.8v-2.2L2.8 10l2-3.5 2.5.8 2-1L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></button>`:button(t,`go('${p}')`,page===p?"active":"")).join("");
  const views={home,evening,players,cash,settings,seating,round,hochzeit,results,solo,debt,statistics,statisticsProfile,resultsOverview,resultsHub,roundCorrection,historicalEntry};
  $("app").innerHTML=(views[page]||home)();
  if(page==="round")previewRound();if(page==="solo")previewSolo();

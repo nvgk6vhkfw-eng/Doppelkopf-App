@@ -1606,7 +1606,7 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .stats-attendance-table td{font-size:12px}
 
 /* Gemeinsamer Vereinszugang / Supabase */
-.cloud-status{font-size:.72rem;opacity:.72;margin:.25rem 0 0 auto;text-align:right}
+.cloud-status{font-size:.72rem;opacity:.72;margin:.35rem 0 0;text-align:left;line-height:1.25}
 .cloud-status[data-state="ok"]{color:#70c99a;opacity:1}
 .cloud-status[data-state="error"]{color:#e58a83;opacity:1}
 .cloud-login-screen{position:fixed;inset:0;z-index:9999;background:#101614;display:grid;place-items:center;padding:24px}

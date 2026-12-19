@@ -1,5 +1,5 @@
-/* Doppelkopf Club V3.3.2 – App-Shell und Supabase-Client offline verfügbar halten. */
-const CACHE_NAME = 'doppelkopf-club-v3-3-2-mode-chooser-status';
+/* Doppelkopf Club V3.3.4 – App-Shell und Supabase-Client offline verfügbar halten. */
+const CACHE_NAME = 'doppelkopf-club-v3-3-4-stats-pdf';
 const APP_SHELL = ['./','./index.html','./app.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 self.addEventListener('install', event => {

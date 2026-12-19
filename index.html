@@ -13,7 +13,7 @@
 <body>
 
 
-<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography"><h1 id="appTitle">Doppelkopf Club</h1><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div><div id="cloudStatus" class="cloud-status">Cloud wird verbunden …</div></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
+<header><div class="header-inner"><div class="header-brand"><div class="brand-lockup"><div class="brand-card-fan" aria-hidden="true"><i class="brand-card brand-card-spade">♠</i><i class="brand-card brand-card-heart">♥</i><i class="brand-card brand-card-diamond">♦</i><i class="brand-card brand-card-club">♣</i></div><div class="brand-typography"><h1 id="appTitle">Doppelkopf Club</h1><span class="brand-strapline">DOPPELKOPF CLUB</span></div></div><div id="headerStats" class="header-stats" aria-label="Clubstatistik"></div><button type="button" id="cloudStatus" class="cloud-status" onclick="toggleAppMode()" title="Zwischen Vereinscloud und lokalem Spielen wechseln">Cloud wird verbunden …</button></div><nav id="nav" class="header-nav" aria-label="Hauptnavigation"></nav></div></header>
 <main>
 <div id="app"></div>
 </main>
@@ -66,12 +66,14 @@ function alert(message){void appDialog(message,false)}
 const name=id=>db.players.find(p=>p.id===id)?.name||"Unbekannt";
 const current=()=>db.evenings.find(e=>e.id===eveningId);
 const button=(label,action,cls="")=>`<button class="${cls}" onclick="${action}">${label}</button>`;
+const LOCAL_KEY=KEY+"-local",MODE_KEY=KEY+"-mode";
+let appMode=localStorage.getItem(MODE_KEY)==="local"?"local":"cloud";
 let supabaseClient=null,cloudSession=null,cloudReady=false,cloudSaving=false,cloudSaveTimer=null,cloudVersion=0,cloudApplying=false;
 const SUPABASE_URL="https://wvmcdzpvgdteuzmmooyt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_94kBr3slb1r1VWJdVo6azA_qI-8y_if";
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("Speichern fehlgeschlagen: "+e.message);return}
- if(cloudReady&&!cloudApplying){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>{void pushCloudState()},700)}
+ try{localStorage.setItem(appMode==="local"?LOCAL_KEY:KEY,JSON.stringify(db))}catch(e){alert("Speichern fehlgeschlagen: "+e.message);return}
+ if(appMode==="cloud"&&cloudReady&&!cloudApplying){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>{void pushCloudState()},700)}
 }
 async function pushCloudState(){
  if(!cloudReady||!supabaseClient||cloudSaving)return;
@@ -89,11 +91,11 @@ async function pushCloudState(){
  finally{cloudSaving=false}
 }
 async function showCloudConflict(){const ok=await appConfirm('Die Vereinsdaten wurden auf einem anderen Gerät geändert. Bitte lade die aktuelle gemeinsame Version neu, damit keine Änderungen überschrieben werden.');if(ok)location.reload()}
-function setCloudStatus(message,state=''){const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.dataset.state=state}}
+function setCloudStatus(message,state=''){if(appMode==='local'){setModeStatus();return}const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.dataset.state=state}}
 function cloudLoginScreen(message=''){
  document.body.classList.add('is-cloud-login');document.getElementById('cloud-login')?.remove();
  const root=document.createElement('div');root.id='cloud-login';root.className='cloud-login-screen';
- root.innerHTML=`<form class="cloud-login-card" onsubmit="loginToClub(event)"><div class="cloud-login-mark">♠ ♥ ♣ ♦</div><h2>Doppelkopf Club</h2><p>Gemeinsamer Vereinszugang</p><label for="clubEmail">E-Mail-Adresse</label><input id="clubEmail" type="email" autocomplete="username" required><label for="clubPassword">Passwort</label><input id="clubPassword" type="password" autocomplete="current-password" required><p id="cloudLoginError" class="cloud-login-error">${esc(message)}</p><button class="primary" type="submit" id="cloudLoginButton">Anmelden</button></form>`;
+ root.innerHTML=`<form class="cloud-login-card" onsubmit="loginToClub(event)"><div class="cloud-login-mark">♠ ♥ ♣ ♦</div><h2>Doppelkopf Club</h2><p>Gemeinsamer Vereinszugang</p><label for="clubEmail">E-Mail-Adresse</label><input id="clubEmail" type="email" autocomplete="username" required><label for="clubPassword">Passwort</label><input id="clubPassword" type="password" autocomplete="current-password" required><p id="cloudLoginError" class="cloud-login-error">${esc(message)}</p><button class="primary" type="submit" id="cloudLoginButton">Anmelden</button><button type="button" class="local-mode-login" onclick="enterLocalMode()">Ohne Vereinscloud lokal spielen</button></form>`;
  document.body.appendChild(root);
 }
 async function loginToClub(ev){
@@ -117,14 +119,39 @@ async function loadClubCloud(){
    if(localHasData){const migrate=await appConfirm('Die gemeinsame Datenbank ist noch leer. Sollen die vorhandenen lokalen Spielerdaten und Spielabende einmalig in die Cloud übertragen werden?');if(!migrate){cloudLoginScreen('Die Datenübernahme wurde noch nicht gestartet.');return}}
    const {error:writeError}=await supabaseClient.from('club_state').update({data:db,version:1,updated_at:new Date().toISOString(),updated_by:cloudSession.user.id}).eq('id','main');if(writeError)throw writeError;
   }
-  cloudVersion=remoteHasData?Number(row.version||1):1;cloudReady=true;document.body.classList.remove('is-cloud-login');document.getElementById('cloud-login')?.remove();render();setCloudStatus('Mit Vereinscloud verbunden','ok');
+  appMode='cloud';localStorage.setItem(MODE_KEY,'cloud');cloudVersion=remoteHasData?Number(row.version||1):1;cloudReady=true;document.body.classList.remove('is-cloud-login');document.getElementById('cloud-login')?.remove();render();setCloudStatus('Mit Vereinscloud verbunden','ok');
   supabaseClient.channel('club-state-live').on('postgres_changes',{event:'UPDATE',schema:'public',table:'club_state',filter:'id=eq.main'},payload=>{
    if(!payload.new||Number(payload.new.version)===cloudVersion||cloudSaving)return;
    void (async()=>{const accept=await appConfirm('Auf einem anderen Gerät wurden Vereinsdaten geändert. Möchtest du die aktuelle gemeinsame Version laden? Nicht gespeicherte lokale Änderungen gehen dabei verloren.');if(accept){cloudApplying=true;db=payload.new.data;cloudVersion=Number(payload.new.version);localStorage.setItem(KEY,JSON.stringify(db));cloudApplying=false;render();setCloudStatus('Aktuelle Vereinsdaten geladen','ok')}})();
   }).subscribe();
  }catch(err){console.error('Cloud-Laden fehlgeschlagen',err);cloudReady=false;cloudLoginScreen('Verbindung fehlgeschlagen: '+err.message)}
 }
+function setModeStatus(){
+ const el=document.getElementById('cloudStatus');if(!el)return;
+ if(appMode==='local'){el.textContent='Lokal spielen · Zur Cloud wechseln';el.dataset.state='local';el.setAttribute('aria-label','Lokaler Spielmodus. Tippen zum Wechsel in die Vereinscloud.');}
+ else {el.textContent=cloudReady?'Mit Vereinscloud verbunden · Lokal spielen':'Vereinscloud wird verbunden …';el.dataset.state=cloudReady?'ok':'';el.setAttribute('aria-label','Vereinscloud. Tippen zum Wechsel in den lokalen Spielmodus.');}
+}
+function enterLocalMode(){
+ try{
+  const stored=localStorage.getItem(LOCAL_KEY);
+  if(stored){const parsed=JSON.parse(stored);if(parsed&&Array.isArray(parsed.players)&&Array.isArray(parsed.evenings)&&Array.isArray(parsed.cash))db=parsed;else throw new Error('Lokaler Spielstand ist beschädigt.');}
+  else localStorage.setItem(LOCAL_KEY,JSON.stringify(db));
+  appMode='local';localStorage.setItem(MODE_KEY,'local');cloudReady=false;clearTimeout(cloudSaveTimer);setModeStatus();render();
+ }catch(err){alert('Lokaler Spielstand konnte nicht geöffnet werden: '+err.message)}
+}
+async function enterCloudMode(){
+ appMode='cloud';localStorage.setItem(MODE_KEY,'cloud');
+ if(cloudSession){await loadClubCloud();}else{await initCloud();}
+}
+async function toggleAppMode(){
+ if(appMode==='cloud'){
+  const ok=await appConfirm('In den lokalen Spielmodus wechseln? Deine lokalen Spielabende werden getrennt von den Vereinsdaten gespeichert.');if(ok)enterLocalMode();
+ }else{
+  const ok=await appConfirm('Zur gemeinsamen Vereinscloud wechseln? Die lokalen Spielabende bleiben auf diesem Gerät gespeichert und werden nicht automatisch in die Cloud übernommen.');if(ok)await enterCloudMode();
+ }
+}
 async function initCloud(){
+ if(appMode==='local'){enterLocalMode();return}
  if(!window.supabase?.createClient){cloudLoginScreen('Die Supabase-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen.');return}
  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  const {data,error}=await supabaseClient.auth.getSession();if(error){cloudLoginScreen(error.message);return}
@@ -1418,7 +1445,7 @@ function statistics(){
  <div class="stats-year-row"><label for="statsYearPicker">Zeitraum</label><select id="statsYearPicker" onchange="statisticsYear=this.value;statisticsPlayer=null;render()"><option value="all" ${selected==='all'?'selected':''}>Alle Jahre</option>${years.map(y=>`<option value="${y}" ${selected===y?'selected':''}>${y}</option>`).join('')}</select></div>
  <div class="stats-kpi-grid"><div><strong>${evenings.length}</strong><span>Spielabende</span></div><div><strong>${totalRounds}</strong><span>Runden</span></div><div><strong>${totalSolos}</strong><span>Soli</span></div><div><strong>${data.reduce((n,x)=>n+x.weddings,0)}</strong><span>Hochzeiten</span></div><div><strong>${totalBockRounds}</strong><span>Nachgetragene Bockrunden</span></div></div></div>
  <div class="card stats-rank-card"><div class="stats-section-heading"><h3>Anwesenheit & Gewinn / Verlust</h3><small>Je Spieler</small></div>
- <div class="stats-table-wrap"><table class="stats-player-table stats-attendance-table"><thead><tr><th>Spieler</th><th>Dabei</th><th>Gastgeber</th><th>Gewinn-<br>abende</th><th>Verlust-<br>abende</th><th>Gesamt-<br>gewinn</th><th>Gesamt-<br>verlust</th></tr></thead><tbody>${data.map(x=>`<tr><th>${esc(x.p.name)}</th><td>${x.nights}</td><td>${x.hosted}</td><td class="good">${x.winningEvenings}</td><td class="bad">${x.losingEvenings}</td><td class="good">${euro(x.totalGain)}</td><td class="bad">${x.totalLoss? '−'+euro(x.totalLoss):euro(0)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="stats-table-wrap"><table class="stats-player-table stats-attendance-table"><thead><tr><th>Spieler</th><th>Dabei</th><th>Gastgeber</th><th>Gewinn-<br>abende</th><th>Verlust-<br>abende</th><th>Gesamt-<br>gewinn</th><th>Gesamt-<br>verlust</th></tr></thead><tbody>${data.map(x=>`<tr><th scope="row">${esc(x.p.name)}</th><td data-label="Dabei">${x.nights}</td><td data-label="Gastgeber">${x.hosted}</td><td data-label="Gewinnabende" class="good">${x.winningEvenings}</td><td data-label="Verlustabende" class="bad">${x.losingEvenings}</td><td data-label="Gesamtgewinn" class="good">${euro(x.totalGain)}</td><td data-label="Gesamtverlust" class="bad">${x.totalLoss? '−'+euro(x.totalLoss):euro(0)}</td></tr>`).join('')}</tbody></table></div>
  <p class="mini">Gewinn- und Verlustabende zählen Spielabende mit positivem bzw. negativem Endergebnis. Gesamtgewinn und Gesamtverlust summieren die jeweiligen positiven und negativen Ergebnisse getrennt. Neutrale Abende zählen weder als Gewinn noch als Verlust.</p></div>
  <div class="card stats-rank-card"><div class="stats-section-heading"><h3>Clubrangliste</h3><small>Ø Ergebnis je Runde</small></div>
  <div class="stats-rank-list">${data.map((x,i)=>`<button class="stats-rank-row" type="button" onclick="openPlayerProfile('${x.p.id}')" aria-label="Statistik ${esc(x.p.name)}, ${x.rounds} Runden anzeigen">

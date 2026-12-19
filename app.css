@@ -1619,3 +1619,17 @@ body .stats-pair-meta{display:flex!important;flex-wrap:wrap!important;gap:8px 16
 .cloud-login-card input{width:100%;box-sizing:border-box}
 .cloud-login-card button{width:100%;margin-top:18px}
 .cloud-login-error{min-height:1.3em!important;color:#e58a83!important;text-align:left!important;margin:12px 0 0!important;font-size:.88rem}
+
+/* V3.2.0 – Statistik auf kleinen Bildschirmen als kompakte Spieler-Karten */
+.cloud-status{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:4px 0;cursor:pointer;font:inherit;font-size:.72rem;text-align:left;max-width:100%;}
+.cloud-status[data-state="local"]{color:#e8c18d;opacity:1;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){
+ body .stats-table-wrap{overflow:visible;border:0;border-radius:0}
+ body .stats-attendance-table{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0 10px;table-layout:auto}
+ body .stats-attendance-table thead{display:none}
+ body .stats-attendance-table tbody{display:block;width:100%}
+ body .stats-attendance-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:12px 14px;border:1px solid #a9815b66;border-radius:14px;background:var(--card-bg,#173d30);}
+ body .stats-attendance-table tbody th{grid-column:1/-1;display:block;width:auto!important;position:static!important;background:transparent!important;text-align:left!important;padding:2px 0 10px!important;font-size:17px!important;font-weight:750!important;border-bottom:1px solid #a9815b45;margin-bottom:5px}
+ body .stats-attendance-table tbody td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;white-space:normal!important;text-align:left!important;padding:9px 0!important;font-size:16px!important;line-height:1.25!important;border:0!important;font-weight:800!important}
+ body .stats-attendance-table tbody td::before{content:attr(data-label);display:block;margin-bottom:4px;color:var(--text-muted,#c8b9a6);font-size:11px;font-weight:550;line-height:1.2;opacity:.82}
+}

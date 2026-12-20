@@ -1,4 +1,4 @@
-/* doppelkopf-club-v3-3-18-stats-fees'doppelkopf-club-v3-3-11-mode-icon';
+const CACHE_NAME = 'doppelkopf-club-v3-3-19-fix';
 const APP_SHELL = ['./','./index.html','./app.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 self.addEventListener('install', event => {

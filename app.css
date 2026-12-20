@@ -1681,11 +1681,3 @@ header .header-nav .mode-toggle .mode-icon-cloud,
 header .header-nav .mode-toggle .mode-icon-local{display:none!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:0 0 20px}
 header .header-nav .mode-toggle:not(.is-local) .mode-icon-cloud{display:block!important}
 header .header-nav .mode-toggle.is-local .mode-icon-local{display:block!important}
-
-/* V3.3.16: Startseiten-Karten – Überschriften auf gleiche Höhe bringen */
-.home-panels{align-items:stretch}
-.home-panels>.card{padding-top:18px}
-.home-panels>.card>h2,
-.home-panels>.card>.recent-heading{display:flex;align-items:center;min-height:36px;margin:0 0 12px}
-.home-panels>.card>.recent-heading h2{margin:0;line-height:1.2}
-.home-panels>.card>h2{line-height:1.2}

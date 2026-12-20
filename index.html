@@ -42,7 +42,7 @@ db.evenings.forEach(e=>{
  if(!Array.isArray(e.soloPlayers))e.soloPlayers=[];
  if(!Array.isArray(e.rounds))e.rounds=[];
 });
-/* V3.3.28: einmalige offene Altbetraege, idempotent ueber stabile IDs */
+/* V4.0: einmalige offene Altbetraege, idempotent ueber stabile IDs */
 db.manualDebts=Array.isArray(db.manualDebts)?db.manualDebts:[];
 const carryForwardDebts=[
  {id:'legacy-2026-07-17-s5',playerId:'s5',date:'2026-07-17',amount:12.80},

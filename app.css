@@ -1699,3 +1699,18 @@ header .header-nav .mode-toggle.is-local .mode-icon-local{display:block!importan
 .past-evening-row .past-evening-meta{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;line-height:1.35}
 .past-evening-row .past-evening-meta strong{font-weight:650}
 .past-evening-row{align-items:center}
+
+
+/* V3.3.23: Android/Pixel – Statistik-Karten unabhängig von der gemeldeten Viewportbreite. */
+@media (max-width:700px), (hover:none) and (pointer:coarse) and (max-width:1000px){
+  body .stats-table-wrap:has(table.stats-attendance-table){width:100%!important;max-width:100%!important;overflow:visible!important;border:0!important;border-radius:0!important;box-sizing:border-box!important}
+  body table.stats-attendance-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0 10px!important;box-sizing:border-box!important}
+  body table.stats-attendance-table thead{display:none!important}
+  body table.stats-attendance-table tbody{display:block!important;width:100%!important}
+  body table.stats-attendance-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 14px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:12px 14px!important;margin:0!important;border:1px solid #a9815b66!important;border-radius:14px!important;background:var(--card-bg,#173d30)!important}
+  body table.stats-attendance-table tbody tr>th{grid-column:1/-1!important;display:block!important;width:auto!important;min-width:0!important;position:static!important;box-sizing:border-box!important;background:transparent!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:2px 0 10px!important;margin:0 0 5px!important;font-size:17px!important;line-height:1.35!important;font-weight:750!important;border:0!important;border-bottom:1px solid #a9815b45!important}
+  body table.stats-attendance-table tbody tr>td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;padding:9px 0!important;margin:0!important;font-size:16px!important;line-height:1.25!important;border:0!important;font-weight:800!important}
+  body table.stats-attendance-table tbody tr>td:before{content:attr(data-label)!important;display:block!important;max-width:100%!important;margin:0 0 4px!important;color:var(--text-muted,#c8b9a6)!important;font-size:11px!important;line-height:1.25!important;font-weight:550!important;white-space:normal!important;overflow-wrap:anywhere!important;opacity:.86}
+}
+
+.member-card{margin-bottom:14px}.member-card label.mini{display:flex;flex-direction:column;gap:4px;margin-top:6px}

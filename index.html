@@ -876,7 +876,7 @@ function evening(){
  <div class="row" style="padding:5px 0"><span class="mini">Spieler</span><span class="mini" style="min-width:85px;text-align:center">Gastgeber</span></div>
  ${db.players.map(p=>`<div class="row setup-player" style="padding:6px 0"><label class="check" style="flex:1;margin:0"><input type="checkbox" name="present" value="${p.id}" ${p.guest?'':'checked'} onchange="syncHostChoice('${p.id}')">${esc(p.name)}</label><label class="check" style="min-width:85px;justify-content:center;margin:0"><input type="checkbox" name="hostChoice" value="${p.id}" onchange="chooseHost('${p.id}')" aria-label="${esc(p.name)} als Gastgeber"></label></div>`).join('')}
  <p id="setupError" role="alert" style="display:none;color:#ffe2a7;background:#603a2c;border:1px solid #d3a56d;border-radius:9px;padding:11px;margin:10px 0"></p><button class="primary">${historicalSetup?'Nachtrag beginnen':'Weiter zum Kartentisch'}</button></form></div>
- <div class="card"><h2>Vergangene Abende</h2>${[...db.evenings].reverse().map(x=>`<div class="row"><span>${esc(x.date)} · ${x.endedAt?'Abgeschlossen':'Offen'} · ${esc(name(x.host))}</span>${button('Öffnen',`openEvening('${x.id}')`)}</div>`).join('')||'Noch keine Spielabende.'}</div>`;
+ <div class="card"><h2>Vergangene Abende</h2>${[...db.evenings].reverse().map(x=>`<div class="row past-evening-row"><span class="past-evening-meta"><span>${esc(x.date)} · ${x.endedAt?'Abgeschlossen':'Offen'}</span><strong>${esc(name(x.host))}</strong></span>${button('Öffnen',`openEvening('${x.id}')`)}</div>`).join('')||'Noch keine Spielabende.'}</div>`;
  const rot=rotation(e),order=orderOf(e),assigned={};sequence(order.length).forEach((p,i)=>assigned[p]=order[i]);const t=totals(e),closed=isClosed(e);
  return `<div class="card ${closed?'locked':''} ${!closed&&!e.historical?'compact-evening':''}"><div class="row"><h2>Spielabend ${esc(dateDE(e.date))}</h2>${!closed&&!e.historical?`<span class="billing-top">${button('Abrechnung',"go('results')",'danger')}</span>`:button('Zurück',"eveningId=null;go('evening')")}</div>
  ${e.historical?'<p class="pill">Historischer Nachtrag · ohne Kassenbuchung</p>':''}<p class="mini">🏠 Gastgeber: <b>${esc(name(e.host))}</b> · Start: ${stamp(e.startedAt)} · Ende: ${stamp(e.endedAt)}</p>
@@ -1524,7 +1524,7 @@ function statistics(){
   return rounds+specials;
  };
  const statsFor=(es,p)=>{
-  let nights=0,hosted=0,rounds=0,allEuro=0,ratedEuro=0,feesTotal=0,solos=0,weddings=0,wins=0,losses=0,unknown=0,winningEvenings=0,losingEvenings=0,totalGain=0,totalLoss=0;
+  let nights=0,hosted=0,rounds=0,allEuro=0,ratedEuro=0,startFeesTotal=0,soloFeesTotal=0,feesTotal=0,solos=0,weddings=0,wins=0,losses=0,unknown=0,winningEvenings=0,losingEvenings=0,totalGain=0,totalLoss=0;
   const history=[];
   for(const e of es){
    if(e.host===p.id)hosted++;
@@ -1534,6 +1534,8 @@ function statistics(){
    const startFee=Number(feeCfg.startFee??db.settings.startFee)||0;
    const soloFee=Number(feeCfg.soloFee??db.settings.soloFee)||0;
    const playerSoloCount=e.historicalMode==='stats'?Number(e.historicalStats?.players?.[p.id]?.solos||0):soloCount(e,p.id);
+   startFeesTotal+=startFee;
+   if(playerSoloCount===0)soloFeesTotal+=soloFee;
    feesTotal+=startFee+(playerSoloCount>0?0:soloFee);
    const amount=gameAmount(e,p.id);
    if(amount===null){unknown++;continue}
@@ -1556,7 +1558,7 @@ function statistics(){
    if(personalRounds>0){rounds+=personalRounds;ratedEuro+=amount}else unknown++;
    history.push({date:e.date,host:name(e.host),amount,source:e.historical?'Historisch':'Spielabend',solos:e.historicalMode==='stats'?Number(e.historicalStats?.players?.[p.id]?.solos||0):(e.rounds||[]).filter(r=>r.solo&&r.soloPlayer===p.id).length,weddings:e.historicalMode==='stats'?Number(e.historicalStats?.players?.[p.id]?.weddings||0):(e.specials||[]).filter(x=>x.type==='hochzeit'&&x.player===p.id).length+(e.rounds||[]).filter(r=>r.hochzeitPlayer===p.id||r.hochzeit===p.id).length,rounds:personalRounds});
   }
-  return {p,nights,hosted,rounds,allEuro,ratedEuro,feesTotal,netEuro:allEuro-feesTotal,avg:rounds>0?ratedEuro/rounds:null,solos,weddings,wins,losses,unknown,winningEvenings,losingEvenings,totalGain,totalLoss,history};
+  return {p,nights,hosted,rounds,allEuro,ratedEuro,startFeesTotal,soloFeesTotal,feesTotal,netEuro:allEuro-feesTotal,avg:rounds>0?ratedEuro/rounds:null,solos,weddings,wins,losses,unknown,winningEvenings,losingEvenings,totalGain,totalLoss,history};
  };
  const data=db.players.filter(p=>!p.guest).map(p=>statsFor(evenings,p)).sort((a,b)=>(b.avg??-Infinity)-(a.avg??-Infinity)||b.rounds-a.rounds||a.p.name.localeCompare(b.p.name,'de'));
  const chosen=data.find(x=>x.p.id===statisticsPlayer);
@@ -1564,7 +1566,6 @@ function statistics(){
  const money=n=>(n>0?'+':'')+euro(n);
  const totalRounds=evenings.reduce((n,e)=>n+(e.historicalMode==='stats'?Number(e.historicalStats?.totalRounds||0):(e.rounds||[]).length),0);
  const totalSolos=data.reduce((n,x)=>n+x.solos,0);
- const totalBockRounds=evenings.reduce((n,e)=>n+Number(e.historicalStats?.bockRounds||0)+(e.rounds||[]).filter(r=>r.bock).length,0);
  const recordSet=es=>{
   const players=db.players.filter(p=>!p.guest).map(p=>statsFor(es,p));
   const entries=players.flatMap(x=>x.history.map(h=>({...h,player:x.p.name})));
@@ -1589,7 +1590,8 @@ function statistics(){
  <tr><th>Gesamtverlust</th><td class="bad">−${euro(chosen.totalLoss)}</td></tr>
  <tr><th>Ø Ergebnis je Runde</th><td class="${chosen.avg===null?'':chosen.avg>=0?'good':'bad'}">${chosen.avg===null?'–':money(chosen.avg)}</td></tr>
  <tr><th>Spielbilanz ohne Gebühren</th><td class="${chosen.allEuro>=0?'good':'bad'}">${money(chosen.allEuro)}</td></tr>
- <tr><th>Startgebühren & Solo-Strafen</th><td class="bad">−${euro(chosen.feesTotal)}</td></tr>
+ <tr><th>Startgebühren</th><td class="bad">−${euro(chosen.startFeesTotal)}</td></tr>
+ <tr><th>Solo-Strafen</th><td class="bad">−${euro(chosen.soloFeesTotal)}</td></tr>
  <tr><th>Tatsächliche Bilanz inkl. Gebühren</th><td class="${chosen.netEuro>=0?'good':'bad'}"><b>${money(chosen.netEuro)}</b></td></tr>
  <tr><th>Soli</th><td>${chosen.solos}</td></tr>
  <tr><th>Hochzeiten</th><td>${chosen.weddings}</td></tr>
@@ -1612,10 +1614,10 @@ function statistics(){
  const yearRows=years.map(y=>{const es=db.evenings.filter(e=>String(e.date||'').startsWith(y+'-'));const count=es.reduce((n,e)=>n+(e.historicalMode==='stats'?Number(e.historicalStats?.totalRounds||0):(e.rounds||[]).length),0);return `<tr><td>${y}</td><td>${es.length}</td><td>${count}</td></tr>`}).join('');
  return `<div class="card stats-modern-head"><div class="stats-headbar"><button type="button" class="stats-back" onclick="go('resultsHub')" aria-label="Zurück zu Ergebnisse und Statistiken"><span aria-hidden="true">‹</span> Ergebnisse & Statistiken</button><h2>Clubstatistik</h2></div>
  <div class="stats-year-row"><label for="statsYearPicker">Zeitraum</label><select id="statsYearPicker" onchange="statisticsYear=this.value;statisticsPlayer=null;render()"><option value="all" ${selected==='all'?'selected':''}>Alle Jahre</option>${years.map(y=>`<option value="${y}" ${selected===y?'selected':''}>${y}</option>`).join('')}</select></div>
- <div class="stats-kpi-grid"><div><strong>${evenings.length}</strong><span>Spielabende</span></div><div><strong>${totalRounds}</strong><span>Runden</span></div><div><strong>${totalSolos}</strong><span>Soli</span></div><div><strong>${data.reduce((n,x)=>n+x.weddings,0)}</strong><span>Hochzeiten</span></div><div><strong>${totalBockRounds}</strong><span>Nachgetragene Bockrunden</span></div></div></div>
+ <div class="stats-kpi-grid"><div><strong>${evenings.length}</strong><span>Spielabende</span></div><div><strong>${totalRounds}</strong><span>Runden</span></div><div><strong>${totalSolos}</strong><span>Soli</span></div><div><strong>${data.reduce((n,x)=>n+x.weddings,0)}</strong><span>Hochzeiten</span></div></div></div>
  <div class="card stats-rank-card"><div class="stats-section-heading"><h3>Anwesenheit & Gewinn / Verlust</h3><small>Je Spieler</small></div>
- <div class="stats-table-wrap"><table class="stats-player-table stats-attendance-table"><thead><tr><th>Spieler</th><th>Dabei</th><th>Gastgeber</th><th>Gewinn-<br>abende</th><th>Verlust-<br>abende</th><th>Gesamt-<br>gewinn</th><th>Gesamt-<br>verlust</th></tr></thead><tbody>${data.map(x=>`<tr><th scope="row">${esc(x.p.name)}</th><td data-label="Dabei">${x.nights}</td><td data-label="Gastgeber">${x.hosted}</td><td data-label="Gewinnabende" class="good">${x.winningEvenings}</td><td data-label="Verlustabende" class="bad">${x.losingEvenings}</td><td data-label="Gesamtgewinn" class="good">${euro(x.totalGain)}</td><td data-label="Gesamtverlust" class="bad">${x.totalLoss? '−'+euro(x.totalLoss):euro(0)}</td></tr>`).join('')}</tbody></table></div>
- <p class="mini">Gewinn- und Verlustabende zählen Spielabende mit positivem bzw. negativem Endergebnis. Gesamtgewinn und Gesamtverlust summieren die jeweiligen positiven und negativen Ergebnisse getrennt. Neutrale Abende zählen weder als Gewinn noch als Verlust.</p></div>
+ <div class="stats-table-wrap"><table class="stats-player-table stats-attendance-table"><thead><tr><th>Spieler</th><th>Dabei</th><th>Gastgeber</th><th>Gewinn-<br>abende</th><th>Verlust-<br>abende</th><th>Gesamt-<br>gewinn</th><th>Gesamt-<br>verlust</th><th>Start-<br>gebühren</th><th>Solo-<br>Strafen</th><th>Bilanz inkl.<br>Gebühren</th></tr></thead><tbody>${data.map(x=>`<tr><th scope="row">${esc(x.p.name)}</th><td data-label="Dabei">${x.nights}</td><td data-label="Gastgeber">${x.hosted}</td><td data-label="Gewinnabende" class="good">${x.winningEvenings}</td><td data-label="Verlustabende" class="bad">${x.losingEvenings}</td><td data-label="Gesamtgewinn" class="good">${euro(x.totalGain)}</td><td data-label="Gesamtverlust" class="bad">${x.totalLoss? '−'+euro(x.totalLoss):euro(0)}</td><td data-label="Startgebühren">${euro(x.startFeesTotal)}</td><td data-label="Solo-Strafen">${euro(x.soloFeesTotal)}</td><td data-label="Bilanz inkl. Gebühren" class="${x.netEuro>=0?'good':'bad'}">${money(x.netEuro)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mini">Gewinn- und Verlustabende zählen Spielabende mit positivem bzw. negativem Endergebnis. Gesamtgewinn und Gesamtverlust zeigen ausschließlich die reinen Spielergebnisse ohne Gebühren. Startgebühren und Solo-Strafen werden separat ausgewiesen; die Bilanz inkl. Gebühren zieht beides ab. Neutrale Abende zählen weder als Gewinn noch als Verlust.</p></div>
  ${dokoStatsCharts(data)}
  <div class="card stats-rank-card"><div class="stats-section-heading"><h3>Clubrangliste</h3><small>Ø Ergebnis je Runde</small></div>
  <div class="stats-rank-list">${data.map((x,i)=>`<button class="stats-rank-row" type="button" onclick="openPlayerProfile('${x.p.id}')" aria-label="Statistik ${esc(x.p.name)}, ${x.rounds} Runden anzeigen">

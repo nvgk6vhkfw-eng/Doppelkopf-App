@@ -29,6 +29,7 @@ const fresh=()=>({
  settings:{tack:.2,startFee:5,soloFee:5,bockMultiplier:2,appName:"Doppelkopf Club",visualStyle:"kachel",setupComplete:false}
 });
 let db,hadExistingData=false;
+
 try{
  const stored=localStorage.getItem(KEY);
  if(stored){const parsed=JSON.parse(stored);if(parsed&&Array.isArray(parsed.players)&&Array.isArray(parsed.evenings)&&Array.isArray(parsed.cash)){db=parsed;hadExistingData=true}}
@@ -41,6 +42,19 @@ db.evenings.forEach(e=>{
  if(!Array.isArray(e.soloPlayers))e.soloPlayers=[];
  if(!Array.isArray(e.rounds))e.rounds=[];
 });
+/* V3.3.28: einmalige offene Altbetraege, idempotent ueber stabile IDs */
+db.manualDebts=Array.isArray(db.manualDebts)?db.manualDebts:[];
+const carryForwardDebts=[
+ {id:'legacy-2026-07-17-s5',playerId:'s5',date:'2026-07-17',amount:12.80},
+ {id:'legacy-2026-08-11-s5',playerId:'s5',date:'2026-08-11',amount:15.40},
+ {id:'legacy-2026-09-08-s5',playerId:'s5',date:'2026-09-08',amount:9.00},
+ {id:'legacy-2026-10-13-s5',playerId:'s5',date:'2026-10-13',amount:13.20},
+ {id:'legacy-2026-11-10-s5',playerId:'s5',date:'2026-11-10',amount:30.40},
+ {id:'legacy-2026-11-10-s4',playerId:'s4',date:'2026-11-10',amount:30.40}
+];
+let carryForwardAdded=false;
+for(const item of carryForwardDebts)if(!db.manualDebts.some(x=>x.id===item.id)){db.manualDebts.push({...item,paid:0,createdAt:Date.now()});carryForwardAdded=true;}
+if(carryForwardAdded){try{localStorage.setItem(appMode==='local'?LOCAL_KEY:KEY,JSON.stringify(db));}catch(e){}}
 let page="home",eveningId=null,pending=null,selected=null;
 let settingsSection="";
 const DEFAULT_CLUB_RULES="SPIELABLAUF\n• Vier Spieler sind je Runde aktiv. Bei fünf oder sechs Anwesenden setzen die vorgesehenen Spieler gemäß Rotation aus.\n• Die Sitzordnung wird zu Beginn des Spielabends festgelegt.\n• Bei normalen Partnerspielen gibt es zwei Gewinner und zwei Verlierer.\n\nWERTUNG\n• Ein Tacken entspricht 0,20 € (in den Einstellungen anpassbar).\n• Bock verdoppelt die Tacken (Faktor in den Einstellungen anpassbar).\n• Ein Spiel mit null Tacken kann eine neue Bockfolge auslösen.\n\nBOCK\n• Zu Beginn eines Spielabends wird Bock gespielt, bis jeder Anwesende einmal gemischt hat.\n• Weitere Auslöser: 120:120, null Tacken und Herz-Doppelkopf.\n• Nicht gespielte Bockrunden können mit Bestätigung verfallen.\n\nSONDERPUNKTE\n• Gefangener Fuchs: ein zusätzlicher Tacken.\n• Charly am Spinn: ein zusätzlicher Tacken gemäß unserer Clubregel.\n• Solo: gesonderte Verteilung auf einen Solospieler und drei Gegenspieler.\n• Hochzeit: vor der Runde +3 Tacken für den Hochzeiter und je −1 für die drei anderen Aktiven.\n\nBEITRÄGE UND KASSE\n• Startgebühr: 5 € pro anwesendem Spieler.\n• Wer am Abend kein Solo spielt, zahlt 5 € Solo-Strafe.\n• Nur Spieler mit negativem Spielergebnis zahlen zusätzlich ihren Spielverlust.\n• Abwesende zahlen nach der im Club vereinbarten Abwesenheitsregel.\n\nHinweis: Dies ist eine bearbeitbare Zusammenfassung unserer Clubvereinbarungen. Die beigefügte PDF ist ein separates Regelwerk und kann abweichende Varianten enthalten.";
@@ -83,7 +97,7 @@ function safeJson(key,fallback=null){try{const v=localStorage.getItem(key);retur
 function sameJson(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function mergeCloudData(base,local,remote){
  const merged=structuredClone(remote),conflicts=[];
- for(const key of ['players','evenings','cash']){
+ for(const key of ['players','evenings','cash','manualDebts']){
   const b=new Map((base?.[key]||[]).map(x=>[x.id,x])),l=new Map((local?.[key]||[]).map(x=>[x.id,x])),r=new Map((remote?.[key]||[]).map(x=>[x.id,x]));
   const out=new Map(r);
   for(const [id,item] of l){const old=b.get(id),server=r.get(id);if(!old){if(!server)out.set(id,item);else if(!sameJson(item,server))conflicts.push(key+':'+id)}else if(!sameJson(item,old)){if(!server||sameJson(server,old))out.set(id,item);else if(!sameJson(item,server))conflicts.push(key+':'+id)}}
@@ -979,6 +993,7 @@ async function removeRound(id){const e=current();if(!assertOpen(e)||!await appCo
 function outstandingByPlayer(){
  const out=new Map();
  db.evenings.forEach(e=>dueRows(e).forEach(r=>{const rest=Math.max(0,Math.round((r.fee-paidAmount(e,r.id))*100)/100);if(rest>0.001)out.set(r.id,Math.round(((out.get(r.id)||0)+rest)*100)/100)}));
+ (db.manualDebts||[]).forEach(d=>{const rest=Math.max(0,Math.round((Number(d.amount||0)-Number(d.paid||0))*100)/100);if(rest>0.001)out.set(d.playerId,Math.round(((out.get(d.playerId)||0)+rest)*100)/100)});
  return [...out].map(([id,amount])=>({id,amount})).sort((a,b)=>b.amount-a.amount);
 }
 function recordPayment(e,id,amount){
@@ -995,6 +1010,8 @@ function payEveningFull(id){
 function payAllPlayer(id){
  const owed=outstandingByPlayer().find(x=>x.id===id);if(!owed)return;
  db.evenings.forEach(e=>{const r=dueRows(e).find(x=>x.id===id);if(!r)return;const rest=Math.max(0,Math.round((r.fee-paidAmount(e,id))*100)/100);if(rest>0)recordPayment(e,id,rest)});
+ let legacyPaid=0;(db.manualDebts||[]).filter(d=>d.playerId===id).forEach(d=>{const rest=Math.max(0,Math.round((Number(d.amount||0)-Number(d.paid||0))*100)/100);if(rest>0){d.paid=Number(d.paid||0)+rest;legacyPaid+=rest}});
+ if(legacyPaid>0){db.cash.push({id:uid(),at:Date.now(),text:'Alt offene Beiträge · '+name(id),amount:Math.round(legacyPaid*100)/100})}
  save();window.debtPlayer=null;go('home');
 }
 function debt(){

@@ -1675,3 +1675,9 @@ header .header-nav .mode-toggle[data-state="offline"],header .header-nav .mode-t
 header .header-nav .mode-toggle[data-state="busy"]{border-color:rgba(98,201,155,.9)!important;background:rgba(98,201,155,.16)!important;color:#75d6a5!important}
 header .header-nav .mode-toggle[data-state="error"]{border-color:#df7770!important;background:rgba(223,119,112,.14)!important;color:#ef958d!important}
 @media(max-width:450px){header .header-nav .mode-toggle{width:34px!important;min-width:34px!important;height:34px!important;padding:6px!important}header .header-nav .mode-toggle svg{width:19px!important;height:19px!important}}
+
+/* V3.3.12: Modussymbole statisch im Button, plattformunabhängig */
+header .header-nav .mode-toggle .mode-icon-cloud,
+header .header-nav .mode-toggle .mode-icon-local{display:none!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:0 0 20px}
+header .header-nav .mode-toggle:not(.is-local) .mode-icon-cloud{display:block!important}
+header .header-nav .mode-toggle.is-local .mode-icon-local{display:block!important}

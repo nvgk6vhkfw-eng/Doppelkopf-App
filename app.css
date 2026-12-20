@@ -1713,4 +1713,5 @@ header .header-nav .mode-toggle.is-local .mode-icon-local{display:block!importan
   body table.stats-attendance-table tbody tr>td:before{content:attr(data-label)!important;display:block!important;max-width:100%!important;margin:0 0 4px!important;color:var(--text-muted,#c8b9a6)!important;font-size:11px!important;line-height:1.25!important;font-weight:550!important;white-space:normal!important;overflow-wrap:anywhere!important;opacity:.86}
 }
 
-.member-card{margin-bottom:14px}.member-card label.mini{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+
+.member-card{margin-bottom:10px}.member-card label.mini{display:block;margin:6px 0 0}.joined-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:54px;padding:10px 12px;font-size:17px;line-height:1.2;text-align:left;-webkit-appearance:none;appearance:none;margin:4px 0 16px}

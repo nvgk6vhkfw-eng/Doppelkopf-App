@@ -1740,3 +1740,7 @@ body.scrolled header{padding-top:4px;padding-bottom:4px}body.scrolled .brand-car
 .club-tiles .tile-corner-suit.top-right{top:-3px;right:-1px;color:#e5e0d4}
 .club-tiles .tile-corner-suit.bottom-left{bottom:-2px;left:-1px;color:#d9a64e}
 .club-tiles .tile-corner-suit.bottom-right{bottom:-2px;right:-1px;color:#d96b69}
+
+/* V5.6: alle vier Statistik-Reiter ohne Wischen sichtbar */
+@media (max-width:520px){.stats-tabs{gap:5px}.stats-tabs button{flex:1 1 0;min-width:0;padding:0 4px;font-size:13.5px}}
+#app-dialog-message{white-space:pre-line}

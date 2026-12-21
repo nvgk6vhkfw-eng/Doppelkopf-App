@@ -1715,3 +1715,12 @@ header .header-nav .mode-toggle.is-local .mode-icon-local{display:block!importan
 
 
 .member-card{margin-bottom:10px}.member-card label.mini{display:block;margin:6px 0 0}.joined-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:54px;padding:10px 12px;font-size:17px;line-height:1.2;text-align:left;-webkit-appearance:none;appearance:none;margin:4px 0 16px}
+/* v4.4 */
+.stats-tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stats-tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;border-radius:12px;white-space:nowrap}
+.stats-tabs button.active{background:#b68b56;color:#1b1b1b;font-weight:700;border-color:#b68b56}
+.award{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}.award>span{font-size:26px;width:34px;text-align:center}.award b{display:block}.award small{opacity:.85}
+.debt-lines .row{padding:6px 0}.partial-pay{margin:14px 0}.partial-pay input{width:100%;box-sizing:border-box;height:54px;font-size:17px;padding:10px 12px}
+.debt-bottom button,.debt-lines button,.cash-compact .row button{min-height:46px}
+input[type="checkbox"]{width:24px;height:24px}label.check{display:flex;align-items:center;gap:12px;min-height:48px}
+body.scrolled header{padding-top:4px;padding-bottom:4px}body.scrolled .brand-card-fan{transform:scale(.72);transform-origin:left center}

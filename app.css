@@ -1798,3 +1798,7 @@ html body[data-theme="light"][data-visual-style="kachel"]:not(#x) :is(.home-tile
 html body[data-theme="light"]:not(#x) .home-panels :is(.debt-name,.home-debt-clear,strong){color:#593a30!important}
 html body[data-theme="light"]:not(#x) .home-panels h2{color:#914d35!important}
 html body[data-theme="light"]:not(#x) .seat.pickable.selected .hint{color:#fff8ef!important}
+
+/* V5.9: Statusleiste und Trennlinien */
+html body[data-theme]:not(#x) header{background-color:var(--safe-top-bg)!important}
+#app hr{border:0;border-top:1px solid var(--tedge,#76674f);opacity:.7;margin:16px 0}

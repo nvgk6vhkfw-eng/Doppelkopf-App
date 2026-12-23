@@ -1827,11 +1827,6 @@ body[data-theme="light"] .board-bock.on{color:#fff}
 .board-delta{font-size:.62em;font-weight:600}
 .board-score{text-align:right}.board-score b{display:block;line-height:1.05}
 .board-foot{margin:0;text-align:center;font-size:13px;color:var(--tsub)}
-.next-empty{display:block;width:100%;min-height:48px;margin:12px 0;border-style:dashed!important}
-.next-card{margin:12px 0}
-.next-main{display:flex;align-items:center;gap:14px}.next-main strong{display:block;font-size:18px}.next-main small{display:block;color:var(--tsub);margin-top:2px}
-.next-day{flex:none;width:54px;padding:6px 0;border:1px solid var(--tedge);border-radius:12px;text-align:center}.next-day b{display:block;font-size:22px;line-height:1.1}.next-day small{margin:0;font-size:12px}
-.next-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.next-actions button{min-height:44px;padding:0 4px}
 .cmp-pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}.cmp-pick select{width:100%;min-width:0}
 .duel-names,.duel-values{display:flex;justify-content:space-between;gap:12px}.duel-names{font-size:20px}.duel-sub{margin:4px 0 8px;text-align:center}
 .duel{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--tedge) 45%,transparent)}.duel-label{text-align:center;font-size:13px;color:var(--tsub)}
@@ -1850,3 +1845,12 @@ body.is-board .board-row{min-height:0;padding-top:0;padding-bottom:0}
 .cmp-pick,.cmp-pick+select{margin:12px 0 0!important}.cmp-pick select{margin:0!important}
 .cmp-head h2{margin:16px 0 0}
 body.is-board .board{position:fixed;inset:0;height:auto;z-index:200;background:var(--page-bg,#102d24);overflow:auto}
+
+/* V6.2 */
+.sitter-pick{margin:12px 0;padding:10px 14px 12px;border:1px solid var(--tedge);border-radius:14px;min-width:0}
+.sitter-pick legend{padding:0 6px;font-weight:700}.sitter-pick p{margin:2px 0 6px}
+.sitter-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.sitter-list label.check{margin:0;min-width:0}.sitter-list input{flex:none}
+.sitter-list span{min-width:0;overflow-wrap:anywhere}.sitter-list small{display:block;font-size:12px;color:var(--tsub)}
+html body:not(#x) .seating-table .seat .seat-mixer-badge{position:absolute!important;top:-9px!important;right:-9px!important;left:auto!important;bottom:auto!important;z-index:3}
+html body:not(#x) .seating-table .seat.filled{overflow:visible!important}
+html body[data-theme="light"]:not(#x) .seating-table .seat .hint{text-shadow:none!important}

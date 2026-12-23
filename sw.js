@@ -1,5 +1,5 @@
-const CACHE_NAME = 'doppelkopf-club-v6-2';
-const APP_SHELL = ['./','./index.html','./app.css?v=6.2','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE_NAME = 'doppelkopf-club-v6-3';
+const APP_SHELL = ['./','./index.html','./app.css?v=6.3','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL).then(() => fetch(SUPABASE_CDN, {mode: 'cors'}).then(r => { if (r.ok) return cache.put(SUPABASE_CDN, r); }).catch(() => {}))).then(() => self.skipWaiting()));
